@@ -20,6 +20,9 @@ import { PublishDialog } from './PublishDialog';
 import { ConflictDialog } from './ConflictDialog';
 import { clearRecovery, readRecovery, recoveryKey, shouldOffer, writeRecovery, type RecoveryEntry } from './recovery';
 import { StudioCanvas } from './StudioCanvas';
+import { PublishedPanel } from '@/views/ViewsRenderer';
+import type { PublishedPanelDocument } from '@/lib/organizations';
+import { DEVICE_WIDTH } from './registry';
 import { StudioInspector } from './StudioInspector';
 import { StudioLibrary, type LibraryHandle } from './StudioLibrary';
 import { StudioToolbar } from './StudioToolbar';
@@ -213,7 +216,12 @@ export function StudioEditor({ onExit }: { onExit: () => void }) {
             ))}
             {!activePanel.publishedRevisionId ? <span className="text-text-muted">{t('st.preview.neverPublished')}</span> : null}
           </div>
-          <StudioCanvas readOnly bindings={bindings} locales={locales} onOpenLibrary={openLibrary} focusRequest={null} documentOverride={previewSource === 'published' ? publishedDoc ?? undefined : undefined} />
+          {/* The REAL published-page renderer with the chosen document, in a frame as wide as the selected device: what you see is what is published. */}
+          <div className="min-h-0 flex-1 overflow-auto bg-surface-hover/40 p-4">
+            <div className={cn('mx-auto h-full min-h-0', DEVICE_WIDTH[device] ? 'rounded-2xl border border-border bg-background shadow-soft' : '')} style={DEVICE_WIDTH[device] ? { maxWidth: DEVICE_WIDTH[device]! } : undefined}>
+              <PublishedPanel title={activePanel.name[locales[0] ?? ''] ?? Object.values(activePanel.name)[0] ?? ''} document={((previewSource === 'published' ? publishedDoc : activeDocument) ?? null) as unknown as PublishedPanelDocument | null} locales={locales} organizationId={organizationId} panelId={panelId ?? ''} />
+            </div>
+          </div>
         </div>
       );
     }
