@@ -46,8 +46,10 @@ type GhostStore = ReturnType<typeof createGhostStore>;
 function GhostLayer({ store, sectionId, gridRef }: { store: GhostStore; sectionId: string; gridRef: React.RefObject<HTMLDivElement | null> }) {
   const ghost = useSyncExternalStore(store.subscribe, store.get, store.get);
   if (!ghost || ghost.sectionId !== sectionId || !gridRef.current) return null;
-  const rect = cellRect(ghost.cell, readMetrics(gridRef.current));
-  return <div aria-hidden="true" data-valid={ghost.valid !== false} className={cn('pointer-events-none absolute z-20 rounded-xl border-2 border-dashed', ghost.valid === false ? 'border-error bg-error/10' : ghost.swap ? 'border-warning bg-warning/10' : 'border-accent bg-accent/10')} style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height }} />;
+  const grid = gridRef.current;
+  const rect = cellRect(ghost.cell, readMetrics(grid));
+  // The ghost is positioned against the section wrapper (which has top padding in edit mode), not the grid: add the grid's own offset.
+  return <div aria-hidden="true" data-valid={ghost.valid !== false} className={cn('pointer-events-none absolute z-20 rounded-xl border-2 border-dashed', ghost.valid === false ? 'border-error bg-error/10' : ghost.swap ? 'border-warning bg-warning/10' : 'border-accent bg-accent/10')} style={{ left: grid.offsetLeft + rect.left, top: grid.offsetTop + rect.top, width: rect.width, height: rect.height }} />;
 }
 
 // ── Item ───────────────────────────────────────────────────────────────────────────────────────────────────────────
