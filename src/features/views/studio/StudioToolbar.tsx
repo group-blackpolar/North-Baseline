@@ -114,9 +114,9 @@ export function StudioToolbar({ compact, exiting, issues, onExit, onPublish, onV
       ) : null}
 
       <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-2">
-        <GridToggle />
+        <span className="max-md:hidden"><GridToggle /></span>
         <JsonButton />
-        <FullscreenButton />
+        <span className="max-md:hidden"><FullscreenButton /></span>
         <Status tone={stateTone[state]} role="status" aria-live="polite">{t(`st.save.${state}` as 'st.save.saved')}</Status>
         <Button className="max-md:min-w-11" size="sm" variant="ghost" onClick={onValidate} loading={validating} aria-label={t('st.toolbar.check')} title={t('st.toolbar.check')}>
           {issues && issues.errors > 0 ? <WarningCircle className="text-error-text" aria-hidden="true" /> : <Check aria-hidden="true" />}
