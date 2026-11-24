@@ -1,26 +1,22 @@
 import { useEffect, useRef } from 'react';
 import { useViewsEditor } from './ViewsEditorContext';
+import { nextSaveDelay } from './autosavePolicy';
 
-// Every save is a new draft revision on the server, so save when the person pauses (not on every pause in typing) and always when the tab is left.
-const DEBOUNCE_MS = 6000;
-
-/** Fase 5: autosave con debounce. Solo dispara `saveNow` cuando hay cambios. */
 export function useViewsAutosave() {
   const { selection, activeDocument, isDirty, saveNow, saveStatus } = useViewsEditor();
   const timer = useRef<number | null>(null);
+  const lastSavedAt = useRef(0);
+  const save = () => saveNow().then((ok) => { if (ok) lastSavedAt.current = Date.now(); return ok; });
 
   useEffect(() => {
     if (!selection.panelId || !activeDocument || !isDirty) return;
     if (timer.current) window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => {
-      void saveNow();
-    }, DEBOUNCE_MS);
-    return () => {
-      if (timer.current) window.clearTimeout(timer.current);
-    };
+    timer.current = window.setTimeout(() => { void save(); }, nextSaveDelay(Date.now(), lastSavedAt.current));
+    return () => { if (timer.current) window.clearTimeout(timer.current); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `save` only closes over refs and the stable saveNow
   }, [selection.panelId, activeDocument, isDirty, saveNow]);
 
-  // Leaving the tab/window flushes pending changes immediately so the longer debounce never risks losing work.
+  // Leaving the tab/window flushes pending changes immediately so the checkpoint policy never risks losing work.
   const pending = useRef(false);
   pending.current = Boolean(selection.panelId && activeDocument && isDirty);
   useEffect(() => {
@@ -30,12 +26,8 @@ export function useViewsAutosave() {
     return () => { document.removeEventListener('visibilitychange', flush); window.removeEventListener('pagehide', flush); };
   }, [saveNow]);
 
-  // Limpia el timer al cambiar de vista para no guardar el documento anterior.
-  useEffect(() => {
-    return () => {
-      if (timer.current) window.clearTimeout(timer.current);
-    };
-  }, [selection.panelId]);
+  // Different view: drop the timer so the previous document is never saved into the new one.
+  useEffect(() => () => { if (timer.current) window.clearTimeout(timer.current); lastSavedAt.current = 0; }, [selection.panelId]);
 
   return { saveStatus };
 }

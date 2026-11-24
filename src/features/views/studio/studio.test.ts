@@ -338,3 +338,16 @@ test('missing bindings are reported and can be stripped explicitly', () => {
   const stripped = stripMissingBindings(result.document!, []);
   assert.deepEqual(stripped.sections[0]!.components.map((c) => Object.keys(c.bindings ?? {}).length), [0, 0]);
 });
+
+// ── T-106: autosave checkpoint policy (every server save is an immutable revision) ──
+import { CHECKPOINT_MS, QUIET_MS, nextSaveDelay } from '../autosavePolicy.ts';
+test('autosave waits for quiet and never saves closer than one checkpoint to the previous save', () => {
+  const t0 = 1_000_000;
+  assert.equal(nextSaveDelay(t0, 0), QUIET_MS, 'first save: just wait for quiet');
+  assert.equal(nextSaveDelay(t0, t0 - 10_000), CHECKPOINT_MS - 10_000, 'saved 10s ago: wait for the checkpoint');
+  assert.equal(nextSaveDelay(t0, t0 - CHECKPOINT_MS - 1), QUIET_MS, 'checkpoint already passed: quiet only');
+  // a 30-minute editing session produces at most ~15 revisions, not one per pause
+  let now = t0, last = 0, saves = 0;
+  while (now < t0 + 30 * 60_000) { now += nextSaveDelay(now, last); last = now; saves += 1; }
+  assert.ok(saves <= 16, `saves=${saves}`);
+});
