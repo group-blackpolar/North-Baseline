@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 // Property controls for the Studio inspector. Each property gets the control that fits it (select, segmented, slider,
 // numeric, toggle, color) rather than a text box; all are native elements so keyboard and assistive tech work as-is.
 
-const control = 'h-8 w-full rounded-md border border-border bg-background px-2 text-xs text-text outline-none transition-colors focus:border-accent';
+const control = 'h-8 w-full rounded-md border border-border-control bg-background px-2 text-xs text-text outline-none transition-colors focus:border-accent';
 
 export function Field({ label, help, htmlFor, children }: { label: string; help?: string; htmlFor?: string; children: ReactNode }) {
   return (
