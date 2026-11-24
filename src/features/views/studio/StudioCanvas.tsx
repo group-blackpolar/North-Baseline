@@ -47,13 +47,20 @@ function createGhostStore() {
 }
 type GhostStore = ReturnType<typeof createGhostStore>;
 
+/** The grid guides exist only while something is being dragged or resized in this section (and the toolbar toggle is on). */
+function GuidesWhileDragging({ store, sectionId, grid, gapClass }: { store: GhostStore; sectionId: string; grid: HTMLElement | null; gapClass: string }) {
+  const ghost = useSyncExternalStore(store.subscribe, store.get, store.get);
+  return ghost && ghost.sectionId === sectionId ? <GridGuides grid={grid} gapClass={gapClass} /> : null;
+}
+
 function GhostLayer({ store, sectionId, gridRef }: { store: GhostStore; sectionId: string; gridRef: React.RefObject<HTMLDivElement | null> }) {
+  const { t } = useI18n();
   const ghost = useSyncExternalStore(store.subscribe, store.get, store.get);
   if (!ghost || ghost.sectionId !== sectionId || !gridRef.current) return null;
   const grid = gridRef.current;
   const rect = cellRect(ghost.cell, readMetrics(grid));
   // The ghost is positioned against the section wrapper (which has top padding in edit mode), not the grid: add the grid's own offset.
-  return <div aria-hidden="true" data-valid={ghost.valid !== false} className={cn('pointer-events-none absolute z-20 rounded-xl border-2 border-dashed', ghost.valid === false ? 'border-error bg-error/10' : ghost.swap ? 'border-warning bg-warning/10' : 'border-accent bg-accent/10')} style={{ left: grid.offsetLeft + rect.left, top: grid.offsetTop + rect.top, width: rect.width, height: rect.height }} />;
+  return <div aria-hidden="true" data-valid={ghost.valid !== false} className={cn('pointer-events-none absolute z-20 rounded-xl border-2 border-dashed', ghost.valid === false ? 'border-error bg-error/10' : ghost.swap ? 'border-warning bg-warning/10' : 'border-accent bg-accent/10')} style={{ left: grid.offsetLeft + rect.left, top: grid.offsetTop + rect.top, width: rect.width, height: rect.height }}><span className="absolute -top-5 left-0 whitespace-nowrap rounded bg-accent px-1.5 py-0.5 text-[10px] font-medium text-white">{t('st.canvas.cellInfo', { x1: ghost.cell.x + 1, x2: ghost.cell.x + ghost.cell.w, y1: ghost.cell.y + 1, y2: ghost.cell.y + ghost.cell.h, w: ghost.cell.w, h: ghost.cell.h })}</span></div>;
 }
 
 // ── Item ───────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -86,7 +93,6 @@ interface ItemProps {
 const CanvasItem = memo(function CanvasItem({ organizationId, sectionId, component, device, selected, grabbed, tabbable, readOnly, matrix, locales, bindings, actions }: ItemProps) {
   const { t } = useI18n();
   const cell = component.layout[device];
-  const guides = useGridGuides();
   const label = t(componentLabelKey(component.type));
   const style = { gridColumn: `${cell.x + 1} / span ${cell.w}`, gridRow: `${cell.y + 1} / span ${cell.h}` };
   return (
@@ -114,9 +120,6 @@ const CanvasItem = memo(function CanvasItem({ organizationId, sectionId, compone
       <div className={cn(!readOnly && 'pointer-events-none select-none', matrix && 'flex min-h-0 flex-1 flex-col [&>*]:min-h-0')}>
         <CellFillProvider value={matrix}><ComponentPreview organizationId={organizationId} component={component} locales={locales} bindings={bindings} live /></CellFillProvider>
       </div>
-      {selected && !readOnly && guides ? (
-        <span aria-hidden="true" className="pointer-events-none absolute -bottom-6 left-0 z-30 whitespace-nowrap rounded bg-accent px-1.5 py-0.5 text-[10px] font-medium text-white">{t('st.canvas.cellInfo', { x1: cell.x + 1, x2: cell.x + cell.w, y1: cell.y + 1, y2: cell.y + cell.h, w: cell.w, h: cell.h })}</span>
-      ) : null}
       {selected && !readOnly ? (
         <>
           <div className="absolute -top-7 left-2 z-20 flex items-center gap-0.5 rounded-md border border-border bg-surface px-1 py-0.5 shadow-soft" onPointerDown={(event) => event.stopPropagation()}>
@@ -499,7 +502,7 @@ function SectionBlock({ section, index, count, readOnly, device, selected, local
             <Plus className="size-4" />{t('st.section.emptyHint')}
           </button>
         ) : null}
-        {!readOnly && guides ? <GridGuides grid={gridEl} gapClass={GAP_CLASS[section.layout.gap]} /> : null}
+        {!readOnly && guides ? <GuidesWhileDragging store={ghost} sectionId={section.id} grid={gridEl} gapClass={GAP_CLASS[section.layout.gap]} /> : null}
         <GhostLayer store={ghost} sectionId={section.id} gridRef={gridRef} />
       </div>
     </section>
