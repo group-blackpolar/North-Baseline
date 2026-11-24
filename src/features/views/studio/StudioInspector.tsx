@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Copy, CursorClick, Plus, Trash, WarningCircle } from '@phosphor-icons/react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Copy, CursorClick, Minus, Plus, Trash, WarningCircle } from '@phosphor-icons/react';
+import { IconButton } from '@/components/ui/icon-button';
+import { growBy, nudge } from './grid';
 import { Button } from '@/components/ui/button';
 import { useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -7,7 +9,7 @@ import { RichTextFields } from '../InspectorRichTextFields';
 import { ListFields } from '../InspectorListFields';
 import { TableFields } from '../InspectorTableFields';
 import { DataTab } from './DataTab';
-import { findComponent, setComponentBinding, setComponentCell, setComponentProps, removeComponent, duplicateComponent, removeSection, duplicateSection, setSectionLayout, setSectionName, type Component } from './documentOps';
+import { findComponent, placementStatus, setComponentBinding, setComponentCell, setComponentProps, removeComponent, duplicateComponent, removeSection, duplicateSection, setSectionLayout, setSectionName, type Component } from './documentOps';
 import { ColorField, Group, NumberField, SegmentedField, SelectField, SliderField, TextField, ToggleField } from './fields';
 import { ANALYTICS_TYPES, DATA_BINDING_KEY, definitionOf } from './registry';
 import { HeroFields, ReportCardsFields } from './ReportCardsFields';
@@ -124,7 +126,8 @@ function SectionPanel({ sectionId, onOpenLibrary }: { sectionId: string; onOpenL
 
 function GeneralTab({ component, sectionId, bindings }: { component: Component; sectionId: string; bindings: ReadonlyArray<PanelBinding> }) {
   const { t, locale } = useI18n();
-  const { updateComponentProps, edit, device, epoch, organizationId } = useViewsEditor();
+  const { updateComponentProps, edit, device, epoch, organizationId, getDocument } = useViewsEditor();
+  const [blocked, setBlocked] = useState(false);
   const columnsBySlot = useSlotColumns(organizationId, component, bindings);
   const analytics = ANALYTICS_TYPES.has(component.type) || component.type === 'filter_bar';
   const set = (patch: Record<string, unknown>) => updateComponentProps(sectionId, component.id, patch);
@@ -135,6 +138,15 @@ function GeneralTab({ component, sectionId, bindings }: { component: Component; 
   };
   const localizedField = (key: string, label: string, max = 500) => <TextField label={label} value={text(component.props[key], locale)} onChange={(value) => setLocalized(key, value)} maxLength={max} />;
   const cell = component.layout[device];
+  // A rejected move (it would overlap something and make the page longer) must say so: on touch there is no ghost to show it.
+  const apply = (next: typeof cell, key: string) => {
+    const doc = getDocument();
+    const rejected = !doc || placementStatus(doc, component.id, device, next) === 'rejected';
+    setBlocked(rejected);
+    if (!rejected) edit((current) => setComponentCell(current, component.id, device, next), { key });
+  };
+  const move = (dx: number, dy: number) => apply(nudge(cell, dx, dy), `cell:${component.id}:nudge`);
+  const grow = (dw: number, dh: number) => apply(growBy(cell, dw, dh), `cell:${component.id}:grow`);
   const place = (patch: Partial<typeof cell>) => edit((doc) => setComponentCell(doc, component.id, device, { ...cell, ...patch }), { key: `cell:${component.id}:${device}` });
   const href = String(component.props.href ?? '');
   const embedUrl = String(component.props.url ?? '');
@@ -181,6 +193,18 @@ function GeneralTab({ component, sectionId, bindings }: { component: Component; 
           <NumberField label={t('st.layout.w')} value={cell.w} min={1} max={12} suffix={t('st.layout.cols')} onChange={(value) => place({ w: value })} />
           <NumberField label={t('st.layout.h')} value={cell.h} min={1} max={100} suffix={t('st.layout.rows')} onChange={(value) => place({ h: value })} />
         </div>
+        {/* Move and resize by buttons: the same result as drag, for touch screens and anyone who cannot drag (one cell per press). */}
+        <div role="group" aria-label={t('st.nudge.title')} className="grid grid-cols-4 gap-1">
+          <IconButton label={t('st.nudge.left')} icon={<ArrowLeft />} onClick={() => move(-1, 0)} className="max-md:size-11" />
+          <IconButton label={t('st.nudge.right')} icon={<ArrowRight />} onClick={() => move(1, 0)} className="max-md:size-11" />
+          <IconButton label={t('st.nudge.up')} icon={<ArrowUp />} onClick={() => move(0, -1)} className="max-md:size-11" />
+          <IconButton label={t('st.nudge.down')} icon={<ArrowDown />} onClick={() => move(0, 1)} className="max-md:size-11" />
+          <IconButton label={t('st.nudge.narrower')} icon={<Minus />} onClick={() => grow(-1, 0)} className="max-md:size-11" />
+          <IconButton label={t('st.nudge.wider')} icon={<Plus />} onClick={() => grow(1, 0)} className="max-md:size-11" />
+          <IconButton label={t('st.nudge.shorter')} icon={<Minus />} onClick={() => grow(0, -1)} className="max-md:size-11" />
+          <IconButton label={t('st.nudge.taller')} icon={<Plus />} onClick={() => grow(0, 1)} className="max-md:size-11" />
+        </div>
+        {blocked ? <p role="status" className="text-[11px] leading-4 text-warning-text">{t('st.nudge.blocked')}</p> : null}
         {device !== 'desktop' ? (
           <Button size="sm" variant="ghost" onClick={() => edit((doc) => { const current = findComponent(doc, component.id); return current ? setComponentCell(doc, component.id, device, current.component.layout.desktop) : doc; })}>{t('st.layout.copyDesktop')}</Button>
         ) : null}
