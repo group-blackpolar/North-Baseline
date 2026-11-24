@@ -86,6 +86,7 @@ interface ItemProps {
 const CanvasItem = memo(function CanvasItem({ organizationId, sectionId, component, device, selected, grabbed, tabbable, readOnly, matrix, locales, bindings, actions }: ItemProps) {
   const { t } = useI18n();
   const cell = component.layout[device];
+  const guides = useGridGuides();
   const label = t(componentLabelKey(component.type));
   const style = { gridColumn: `${cell.x + 1} / span ${cell.w}`, gridRow: `${cell.y + 1} / span ${cell.h}` };
   return (
@@ -113,6 +114,9 @@ const CanvasItem = memo(function CanvasItem({ organizationId, sectionId, compone
       <div className={cn(!readOnly && 'pointer-events-none select-none', matrix && 'flex min-h-0 flex-1 flex-col [&>*]:min-h-0')}>
         <CellFillProvider value={matrix}><ComponentPreview organizationId={organizationId} component={component} locales={locales} bindings={bindings} live /></CellFillProvider>
       </div>
+      {selected && !readOnly && guides ? (
+        <span aria-hidden="true" className="pointer-events-none absolute -bottom-6 left-0 z-30 whitespace-nowrap rounded bg-accent px-1.5 py-0.5 text-[10px] font-medium text-white">{t('st.canvas.cellInfo', { x1: cell.x + 1, x2: cell.x + cell.w, y1: cell.y + 1, y2: cell.y + cell.h, w: cell.w, h: cell.h })}</span>
+      ) : null}
       {selected && !readOnly ? (
         <>
           <div className="absolute -top-7 left-2 z-20 flex items-center gap-0.5 rounded-md border border-border bg-surface px-1 py-0.5 shadow-soft" onPointerDown={(event) => event.stopPropagation()}>

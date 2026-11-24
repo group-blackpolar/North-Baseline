@@ -7,8 +7,8 @@ import { readMetrics } from './geometry';
 
 const KEY = 'north.studio.gridGuides';
 const listeners = new Set<() => void>();
-let enabled = false;
-try { enabled = window.localStorage.getItem(KEY) === '1'; } catch { /* storage unavailable: guides start off */ }
+let enabled = true; // on by default: it is the way to see the 12 columns, the rows and the size limits
+try { enabled = window.localStorage.getItem(KEY) !== '0'; } catch { /* storage unavailable: guides start off */ }
 
 export const setGridGuides = (value: boolean) => {
   enabled = value;
@@ -46,12 +46,12 @@ export function GridGuides({ grid, gapClass }: { grid: HTMLElement | null; gapCl
     <div aria-hidden="true" className="pointer-events-none absolute z-30" style={{ left: box.left, top: box.top, width: box.width, height: box.height }}>
       <div className={`absolute inset-0 grid grid-cols-12 ${gapClass}`}>
         {Array.from({ length: COLUMNS }, (_, index) => (
-          <div key={index} className="relative border-x border-accent/30 bg-accent/5">
+          <div key={index} className="relative border-x border-accent/40 bg-accent/10">
             <span className="absolute -top-4 left-0 right-0 text-center text-[9px] font-medium text-accent/70">{index + 1}</span>
           </div>
         ))}
       </div>
-      {lines.map((y, index) => <div key={index} className="absolute inset-x-0 border-t border-dashed border-accent/25" style={{ top: y }} />)}
+      {lines.map((y, index) => <div key={index} className="absolute inset-x-0 border-t border-dashed border-accent/40" style={{ top: y }} />)}
       <div className="absolute -bottom-5 left-0 text-[10px] text-accent/80">{t('st.canvas.gridLegend', { rows: box.tracks.length, min: minRow, max: MAX_HEIGHT })}</div>
     </div>
   );

@@ -21,7 +21,7 @@ const DEVICE_ICON: Record<Device, typeof Desktop> = { desktop: Desktop, tablet: 
 function GridToggle() {
   const { t } = useI18n();
   const on = useGridGuides();
-  return <IconButton label={t('st.toolbar.grid')} icon={<GridFour />} aria-pressed={on} onClick={() => setGridGuides(!on)} className={on ? 'text-accent' : undefined} />;
+  return <Button size="sm" variant={on ? 'secondary' : 'ghost'} aria-pressed={on} onClick={() => setGridGuides(!on)}><GridFour aria-hidden="true" />{t('st.toolbar.grid')}</Button>;
 }
 
 /** Real Fullscreen API, only from a user gesture; hidden where the browser does not offer it (the editor already fills its tab). */
