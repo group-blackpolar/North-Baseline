@@ -352,9 +352,29 @@ test('autosave waits for quiet and never saves closer than one checkpoint to the
   assert.ok(saves <= 16, `saves=${saves}`);
 });
 
-test('T-103: hero and definition_list are addable; the library lists 23 addable types and panel_group/media/workspaces stay out', () => {
+test('T-103: hero and definition_list are addable; the library lists 24 addable types and media/workspaces stay out', () => {
   const addable = addableDefinitions().map((definition) => definition.type);
   assert.ok(addable.includes('hero') && addable.includes('definition_list'));
-  assert.equal(addable.length, 23);
-  for (const blocked of ['panel_group', 'image', 'video', 'file', 'evaluation_workspace', 'document_workspace']) assert.ok(!addable.includes(blocked), blocked);
+  assert.equal(addable.length, 24);
+  for (const blocked of ['image', 'video', 'file', 'evaluation_workspace', 'document_workspace']) assert.ok(!addable.includes(blocked), blocked);
+});
+
+import { groupableComponents, panelGroupItems } from './documentOps.ts';
+test('panel_group is built from real sibling components, refused with fewer than two, and members are never shared between groups', () => {
+  let doc = addSection({ schemaVersion: 1 as const, defaultLocale: 'es', fallbackLocales: [] as string[], sections: [] })!.doc;
+  const sid = doc.sections[0]!.id;
+  assert.equal(addComponent(doc, sid, { type: 'panel_group', props: {} }), null, 'empty section: refused');
+  doc = addComponent(doc, sid, { type: 'card', props: { title: { es: 'Uno' } } })!.doc;
+  assert.equal(addComponent(doc, sid, { type: 'panel_group', props: {} }), null, 'one component: refused');
+  doc = addComponent(doc, sid, { type: 'card', props: { title: { es: 'Dos' } } })!.doc;
+  doc = addComponent(doc, sid, { type: 'heading', props: { text: { es: 'Tres' }, level: 2 } })!.doc;
+  const added = addComponent(doc, sid, { type: 'panel_group', props: {} })!;
+  const group = added.doc.sections[0]!.components.find((c) => c.id === added.componentId)!;
+  const items = group.props.items as Array<{ componentId: string; label: Record<string, string> }>;
+  assert.equal(items.length, 3);
+  assert.ok(items.every((item) => doc.sections[0]!.components.some((c) => c.id === item.componentId)), 'only real ids');
+  assert.deepEqual(items.map((item) => item.label.es), ['Uno', 'Dos', 'Tres']);
+  assert.equal(groupableComponents(added.doc.sections[0]!).length, 0, 'members are taken by the first group');
+  assert.equal(groupableComponents(added.doc.sections[0]!, added.componentId).length, 3, 'but they are offered to their own group');
+  assert.equal(panelGroupItems(added.doc.sections[0]!, 'es', [items[0]!.componentId], added.componentId), null, 'a group needs two');
 });

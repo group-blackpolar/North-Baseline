@@ -100,6 +100,36 @@ function positions(section: Section, device: Device): GridItem[] {
   return section.components.map((component) => ({ id: component.id, ...component.layout[device] }));
 }
 
+// ── panel_group: shows sibling components of the same section, all at once or behind tabs ──
+export const PANEL_GROUP_MIN = 2;
+export const PANEL_GROUP_MAX = 6;
+
+/** Components of the section a panel group may show: any except other groups, and none already shown by a group. */
+export function groupableComponents(section: Section, ownGroupId?: string): Component[] {
+  const taken = new Set<string>();
+  for (const component of section.components) {
+    if (component.type !== 'panel_group' || component.id === ownGroupId) continue;
+    for (const item of ((component.props.items as Array<{ componentId?: unknown }> | undefined) ?? [])) if (typeof item.componentId === 'string') taken.add(item.componentId);
+  }
+  return readingOrder(section.components, (component) => component.layout.desktop).filter((component) => component.type !== 'panel_group' && !taken.has(component.id));
+}
+
+function memberLabel(component: Component, locale: string): Record<string, string> {
+  const props = component.props as Record<string, unknown>;
+  for (const key of ['title', 'label', 'text']) {
+    const value = props[key];
+    if (value && typeof value === 'object') { const first = (value as Record<string, unknown>)[locale] ?? Object.values(value as Record<string, unknown>)[0]; if (typeof first === 'string' && first.trim()) return { [locale]: first.trim().slice(0, 80) }; }
+  }
+  return { [locale]: component.type.replace(/_/g, ' ') };
+}
+
+/** Items of a panel group built from the section's groupable components (the first `max`), or null when there are not enough. */
+export function panelGroupItems(section: Section, locale: string, chosen?: ReadonlyArray<string>, ownGroupId?: string) {
+  const pool = groupableComponents(section, ownGroupId);
+  const picked = (chosen ? chosen.map((id) => pool.find((component) => component.id === id)).filter((component): component is Component => Boolean(component)) : pool).slice(0, PANEL_GROUP_MAX);
+  return picked.length < PANEL_GROUP_MIN ? null : picked.map((component) => ({ componentId: component.id, label: memberLabel(component, locale) }));
+}
+
 export interface NewComponentInput { type: string; props: Record<string, unknown>; bindings?: Component['bindings'] }
 
 /** Add at the bottom of a section (or of the first/new one) at the registry's default size for every breakpoint. */
@@ -115,11 +145,18 @@ export function addComponent(doc: PanelDocument, sectionId: string | null, input
   }
   const section = working.sections.find((item) => item.id === targetId);
   if (!section || section.components.length >= MAX_COMPONENTS_PER_SECTION) return null;
+  // A group only makes sense with real members: it is built from the section's own components (and refused when there are fewer than two).
+  let props = input.props;
+  if (input.type === 'panel_group') {
+    const items = panelGroupItems(section, working.defaultLocale);
+    if (!items) return null;
+    props = { ...input.props, items };
+  }
   const sizes = defaultSizes(input.type);
   const layout = Object.fromEntries(DEVICES.map((device) => [device, appendCell(positions(section, device), sizes[device].w, sizes[device].h)])) as ResponsiveLayout;
   const component: Component = {
     id: makeId(), type: input.type as Component['type'], schemaVersion: 1,
-    props: input.props, bindings: input.bindings ?? {}, layout, order: section.components.length,
+    props, bindings: input.bindings ?? {}, layout, order: section.components.length,
   };
   const next = mapSection(working, targetId, (current) => normalizeOrder({ ...current, components: [...current.components, component] }));
   return { doc: next, sectionId: targetId, componentId: component.id };

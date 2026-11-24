@@ -65,6 +65,7 @@ export function StudioEditor({ onExit }: { onExit: () => void }) {
   const [libraryOpen, setLibraryOpen] = useState(() => { try { return localStorage.getItem('north-studio-library') !== '0'; } catch { return true; } });
   const [inspectorOpen, setInspectorOpen] = useState(() => { try { return localStorage.getItem('north-studio-inspector') !== '0'; } catch { return true; } });
   const [sheet, setSheet] = useState<'library' | 'inspector' | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [publishOpen, setPublishOpen] = useState(false);
   const [conflictOpen, setConflictOpen] = useState(false);
   const [report, setReport] = useState<DraftReport | null>(null);
@@ -160,7 +161,11 @@ export function StudioEditor({ onExit }: { onExit: () => void }) {
     if (!doc) return;
     const target = ctx.selection.sectionId ?? doc.sections[doc.sections.length - 1]?.id ?? null;
     const added = addComponentOp(doc, target, { type, props: componentProps(type as never) });
-    if (!added) return;
+    if (!added) {
+      // Today only a panel group can be refused for a reason the person can fix (it needs two components in the section).
+      if (type === 'panel_group') { setNotice(t('st.library.groupNeeds')); window.setTimeout(() => setNotice(null), 5000); }
+      return;
+    }
     ctx.commit(added.doc);
     ctx.selectComponent(added.sectionId, added.componentId);
     setFocusRequest((current) => ({ id: added.componentId, n: (current?.n ?? 0) + 1 }));
@@ -257,6 +262,7 @@ export function StudioEditor({ onExit }: { onExit: () => void }) {
       {unsafe || (saveStatus === 'error' && saveError && saveError !== 'conflict' && saveError !== 'unsafe') ? (
         <div role="alert" className="flex shrink-0 items-center gap-2 border-b border-border bg-error/10 px-4 py-2 text-xs text-error-text"><Warning className="size-4 shrink-0" aria-hidden="true" /><span className="flex-1">{unsafe ? t('views.publishUnsafe') : saveError}</span>{!unsafe ? <Button size="sm" variant="outline" onClick={() => void saveNow()}>{t('admin.retry')}</Button> : null}</div>
       ) : null}
+      {notice ? <div role="status" className="shrink-0 border-b border-border bg-warning/10 px-4 py-2 text-xs text-warning-text">{notice}</div> : null}
       {structural.length > 0 ? <div role="alert" className="shrink-0 border-b border-border bg-error/10 px-4 py-2 text-xs text-error-text">{t('st.structure.invalid')}</div> : null}
       {recovery ? (
         <div role="status" className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border bg-accent/10 px-4 py-2 text-xs text-text">
