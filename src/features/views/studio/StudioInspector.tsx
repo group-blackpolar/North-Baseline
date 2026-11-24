@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { RichTextFields } from '../InspectorRichTextFields';
-import { ListFields } from '../InspectorListFields';
+import { DefinitionListFields, ListFields } from '../InspectorListFields';
 import { TableFields } from '../InspectorTableFields';
 import { DataTab } from './DataTab';
 import { findComponent, placementStatus, setComponentBinding, setComponentCell, setComponentProps, removeComponent, duplicateComponent, removeSection, duplicateSection, setSectionLayout, setSectionName, type Component } from './documentOps';
@@ -181,6 +181,7 @@ function GeneralTab({ component, sectionId, bindings }: { component: Component; 
         {component.type === 'link_cards' ? <LinkCardsFields key={`${component.id}:${epoch}`} component={component} sectionId={sectionId} locale={locale} /> : null}
         {component.type === 'report_cards' ? <ReportCardsFields key={`${component.id}:${epoch}`} component={component} sectionId={sectionId} locale={locale} /> : null}
         {component.type === 'rich_text' ? <RichTextFields key={`${component.id}:${epoch}`} component={component} sectionId={sectionId} locale={locale} /> : null}
+        {component.type === 'definition_list' ? <DefinitionListFields key={`${component.id}:${epoch}`} component={component} sectionId={sectionId} locale={locale} /> : null}
         {component.type === 'list' ? <ListFields key={`${component.id}:${epoch}`} component={component} sectionId={sectionId} locale={locale} /> : null}
         {component.type === 'table' ? <TableFields key={`${component.id}:${epoch}`} component={component} sectionId={sectionId} /> : null}
         {['divider'].includes(component.type) ? <p className="text-xs text-text-muted">{t('st.prop.noContent')}</p> : null}

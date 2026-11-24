@@ -351,3 +351,10 @@ test('autosave waits for quiet and never saves closer than one checkpoint to the
   while (now < t0 + 30 * 60_000) { now += nextSaveDelay(now, last); last = now; saves += 1; }
   assert.ok(saves <= 16, `saves=${saves}`);
 });
+
+test('T-103: hero and definition_list are addable; the library lists 23 addable types and panel_group/media/workspaces stay out', () => {
+  const addable = addableDefinitions().map((definition) => definition.type);
+  assert.ok(addable.includes('hero') && addable.includes('definition_list'));
+  assert.equal(addable.length, 23);
+  for (const blocked of ['panel_group', 'image', 'video', 'file', 'evaluation_workspace', 'document_workspace']) assert.ok(!addable.includes(blocked), blocked);
+});
