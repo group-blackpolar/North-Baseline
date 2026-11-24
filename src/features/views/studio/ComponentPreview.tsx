@@ -44,7 +44,7 @@ const ICONS = { bar_chart: ChartBar, line_chart: ChartLine, donut_chart: ChartDo
 
 function Notice({ icon: Glyph, tone = 'muted', children }: { icon: typeof Database; tone?: 'muted' | 'warning'; children: ReactNode }) {
   return (
-    <div className={`flex min-h-24 items-center justify-center gap-2 rounded-lg border border-dashed px-3 py-4 text-center text-xs ${tone === 'warning' ? 'border-warning/50 text-warning' : 'border-border text-text-muted'}`}>
+    <div className={`flex min-h-24 items-center justify-center gap-2 rounded-lg border border-dashed px-3 py-4 text-center text-xs ${tone === 'warning' ? 'border-warning/50 text-warning-text' : 'border-border text-text-muted'}`}>
       <Glyph className="size-4 shrink-0" aria-hidden="true" />
       <span>{children}</span>
     </div>

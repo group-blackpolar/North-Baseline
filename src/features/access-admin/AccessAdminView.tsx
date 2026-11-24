@@ -200,7 +200,7 @@ function InvitationsScreen({ organizationId }: { organizationId: string }) {
     try { await navigator.clipboard.writeText(value); push({ type: 'success', title: t('adm.keys.copied') }); }
     catch (reason) { push({ type: 'error', title: errorText(reason) }); }
   };
-  const statusClass = (status: Invitation['status']) => status === 'PENDING' ? 'text-accent' : status === 'ACCEPTED' ? 'text-success' : 'text-text-muted';
+  const statusClass = (status: Invitation['status']) => status === 'PENDING' ? 'text-accent' : status === 'ACCEPTED' ? 'text-success-text' : 'text-text-muted';
   const label = (invitation: Invitation) => invitation.email ?? `${t('adm.col.key')} …${invitation.keyHint ?? '????'}`;
   const finishedActions = (invitation: Invitation) => (
     <span className="inline-flex gap-1">
@@ -342,7 +342,7 @@ function GroupsScreen({ organizationId }: { organizationId: string }) {
                 {group.memberUserIds.map((userId) => (
                   <span key={userId} className="inline-flex max-w-full items-center gap-1 rounded-full border border-border bg-surface-hover px-2 py-0.5 text-xs">
                     <span className="truncate">{byId.get(userId) ? memberLabel(byId.get(userId)!) : userId}</span>
-                    <button type="button" aria-label={t('access.groups.removeMember')} disabled={!manage} className="text-text-muted hover:text-error disabled:opacity-40 pointer-coarse:grid pointer-coarse:size-(--touch-min) pointer-coarse:place-items-center" onClick={() => void mutate(userId, () => removeGroupMember(organizationId, group.id, userId))}>×</button>
+                    <button type="button" aria-label={t('access.groups.removeMember')} disabled={!manage} className="text-text-muted hover:text-error-text disabled:opacity-40 pointer-coarse:grid pointer-coarse:size-(--touch-min) pointer-coarse:place-items-center" onClick={() => void mutate(userId, () => removeGroupMember(organizationId, group.id, userId))}>×</button>
                   </span>
                 ))}
               </div>
@@ -427,7 +427,7 @@ function AccessSimulationCard({ organizationId, userId }: { organizationId: stri
           {result ? (
             <div className="space-y-4" aria-live="polite">
               <p className="text-xs text-text-secondary"><span className="font-medium text-text">{result.user.name ?? result.user.email}</span> · {t('sim.role')}: {result.role} · {t('sim.groups')}: {result.groups.length ? result.groups.map((group) => group.name).join(', ') : t('sim.none')}</p>
-              {result.notes.platformPrivileges ? <p className="text-[11px] text-warning">{result.notes.platformPrivileges}</p> : null}
+              {result.notes.platformPrivileges ? <p className="text-[11px] text-warning-text">{result.notes.platformPrivileges}</p> : null}
               <section><h4 className="ui-label mb-1">{t('sim.permissions')}</h4>
                 <ul className="space-y-1">{result.permissions.map((entry) => (
                   <li key={entry.permission} className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs"><span className="text-text">{t(permissionLabelKey(entry.permission) as never)}</span><span className="text-text-muted">{entry.origins.map(origin).join(' · ')}</span></li>
@@ -435,13 +435,13 @@ function AccessSimulationCard({ organizationId, userId }: { organizationId: stri
               </section>
               <section><h4 className="ui-label mb-1">{t('sim.datasets')}</h4>
                 {result.data.datasets.length === 0 ? <p className="text-xs text-text-muted">{t('sim.noDatasets')}</p> : <ul className="space-y-1">{result.data.datasets.map((dataset) => (
-                  <li key={dataset.id} className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs"><span className="text-text">{label(dataset.name, dataset.slug)}</span><span className={dataset.canQuery ? 'text-success' : 'text-text-muted'}>{dataset.canQuery ? t('sim.ok') : t('sim.no')} · {t(`sim.reason.${dataset.reason}` as never)}</span></li>
+                  <li key={dataset.id} className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs"><span className="text-text">{label(dataset.name, dataset.slug)}</span><span className={dataset.canQuery ? 'text-success-text' : 'text-text-muted'}>{dataset.canQuery ? t('sim.ok') : t('sim.no')} · {t(`sim.reason.${dataset.reason}` as never)}</span></li>
                 ))}</ul>}
                 {result.data.truncated ? <p className="text-[11px] text-text-muted">{t('sim.truncated')}</p> : null}
               </section>
               <section><h4 className="ui-label mb-1">{t('sim.views')}</h4>
                 {result.views.panels.length === 0 ? <p className="text-xs text-text-muted">{t('sim.noViews')}</p> : <ul className="space-y-1">{result.views.panels.map((panel) => (
-                  <li key={panel.id} className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs"><span className="text-text">{label(panel.name, panel.slug)}</span><span className={panel.visible ? 'text-success' : 'text-text-muted'}>{panel.visible ? t('sim.ok') : t('sim.no')} · {t(`sim.reason.${panel.reason}` as never)}</span></li>
+                  <li key={panel.id} className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs"><span className="text-text">{label(panel.name, panel.slug)}</span><span className={panel.visible ? 'text-success-text' : 'text-text-muted'}>{panel.visible ? t('sim.ok') : t('sim.no')} · {t(`sim.reason.${panel.reason}` as never)}</span></li>
                 ))}</ul>}
                 {result.views.truncated ? <p className="text-[11px] text-text-muted">{t('sim.truncated')}</p> : null}
               </section>

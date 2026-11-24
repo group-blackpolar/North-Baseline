@@ -103,17 +103,17 @@ export function PublishDialog({ open, onClose, onValidated }: { open: boolean; o
     >
       <div className="space-y-4" aria-live="polite">
         {phase.name === 'working' ? <div className="space-y-2" aria-busy="true"><Skeleton className="h-5 w-48" /><Skeleton className="h-16 w-full" /><span className="sr-only">{t('st.publish.checking')}</span></div> : null}
-        {phase.name === 'error' ? <p role="alert" className="flex items-start gap-2 text-sm text-error"><XCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />{phase.message}</p> : null}
+        {phase.name === 'error' ? <p role="alert" className="flex items-start gap-2 text-sm text-error-text"><XCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />{phase.message}</p> : null}
         {ready ? (
           <>
-            <p className={`flex items-center gap-2 text-sm font-medium ${errors.length ? 'text-error' : 'text-success'}`}>
+            <p className={`flex items-center gap-2 text-sm font-medium ${errors.length ? 'text-error-text' : 'text-success-text'}`}>
               {errors.length ? <XCircle className="size-5" aria-hidden="true" /> : <CheckCircle className="size-5" aria-hidden="true" />}
               {errors.length ? t('st.publish.blocked', { n: errors.length }) : warnings.length ? t('st.publish.okWarnings', { n: warnings.length }) : t('st.publish.ok')}
             </p>
             {ready.report.issues.length > 0 ? (
               <ul className="max-h-56 space-y-1.5 overflow-y-auto rounded-lg border border-border p-2">
                 {ready.report.issues.map((issue, index) => (
-                  <li key={index} className={`flex items-start gap-2 text-xs leading-5 ${issue.severity === 'error' ? 'text-error' : 'text-warning'}`}>
+                  <li key={index} className={`flex items-start gap-2 text-xs leading-5 ${issue.severity === 'error' ? 'text-error-text' : 'text-warning-text'}`}>
                     {issue.severity === 'error' ? <XCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" /> : <WarningCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />}
                     <span><span className="font-medium">{typeOf(issue.componentId) ?? t('st.publish.document')}</span> — {issue.message}</span>
                   </li>
@@ -134,7 +134,7 @@ export function PublishDialog({ open, onClose, onValidated }: { open: boolean; o
             {ready.report.dependencies.length > 0 ? <p className="text-[11px] text-text-muted">{t('st.publish.dependencies', { n: ready.report.dependencies.filter((d) => d.kind === 'binding').length })}</p> : null}
           </>
         ) : null}
-        {error ? <p role="alert" className="text-xs text-error">{error}</p> : null}
+        {error ? <p role="alert" className="text-xs text-error-text">{error}</p> : null}
       </div>
     </Dialog>
   );

@@ -83,14 +83,14 @@ export function DataTab({ organizationId, panelId, component, bindings, onBindin
           onChange={(value) => void choose(value)}
           help={t('st.data.bindingHelp')}
         />
-        {definition.binding === 'required' && !reference ? <p className="flex items-start gap-1.5 text-[11px] leading-4 text-warning"><WarningCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />{t('st.data.required')}</p> : null}
-        {incompatible ? <p role="alert" className="flex items-start gap-1.5 text-[11px] leading-4 text-error"><WarningCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />{incompatible}</p> : null}
+        {definition.binding === 'required' && !reference ? <p className="flex items-start gap-1.5 text-[11px] leading-4 text-warning-text"><WarningCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />{t('st.data.required')}</p> : null}
+        {incompatible ? <p role="alert" className="flex items-start gap-1.5 text-[11px] leading-4 text-error-text"><WarningCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />{incompatible}</p> : null}
         {bound ? <p className="text-[11px] leading-4 text-text-muted">{bound.query.mode === 'AGGREGATE' ? t('st.data.modeAggregate') : t('st.data.modeRows')} · {t('st.data.columns', { n: columns.length })}</p> : null}
       </Group>
 
       {bound && columns.length > 0 ? (
         <Group title={t('st.data.fields')}>
-          {stale.length > 0 ? <p role="alert" className="flex items-start gap-1.5 text-[11px] leading-4 text-error"><WarningCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />{t('st.data.stale', { fields: stale.join(', ') })}</p> : null}
+          {stale.length > 0 ? <p role="alert" className="flex items-start gap-1.5 text-[11px] leading-4 text-error-text"><WarningCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />{t('st.data.stale', { fields: stale.join(', ') })}</p> : null}
           {component.type === 'metric' ? (
             <SelectField label={t('st.data.valueField')} value={String(component.props.fieldKey ?? '')} options={[{ value: '', label: '—' }, ...numericOptions]} onChange={(value) => onProps({ fieldKey: value || undefined })} />
           ) : null}
@@ -231,7 +231,7 @@ function NewBinding({ organizationId, panelId, onCreated }: { organizationId: st
               </Field>
             </>
           ) : null}
-          {error ? <p role="alert" className="text-[11px] leading-4 text-error">{error}</p> : null}
+          {error ? <p role="alert" className="text-[11px] leading-4 text-error-text">{error}</p> : null}
           <div className="flex gap-2">
             <Button size="sm" variant="ghost" onClick={() => { setOpen(false); reset(); }}>{t('access.cancel')}</Button>
             <Button size="sm" variant="accent" loading={busy} disabled={!valid} onClick={() => void submit()}>{t('st.data.create')}</Button>

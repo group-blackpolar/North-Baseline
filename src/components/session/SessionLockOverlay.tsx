@@ -32,7 +32,7 @@ export function SessionLockOverlay({ reason, onResume, onLogout }: SessionLockOv
             {expired ? t('error.SESSION_EXPIRED.title') : t('session.locked.title')}
           </h1>
           <p className="text-sm text-text-secondary">{expired ? t('error.SESSION_EXPIRED.body') : t('session.locked.body')}</p>
-          {failed && <p role="alert" className="text-xs text-error">{t('conn.body')}</p>}
+          {failed && <p role="alert" className="text-xs text-error-text">{t('conn.body')}</p>}
         </div>
         <div className="flex flex-col gap-2 pt-1">
           {!expired && (

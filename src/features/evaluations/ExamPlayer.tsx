@@ -178,7 +178,7 @@ export function ExamPlayer({ organizationId, attempt: initial, onFinished, onExi
           </div>
           <SaveBadge state={state} t={t} />
           {left !== null ? (
-            <span role="timer" aria-label={t('ev.player.timeLeft')} className={cn('inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-sm font-semibold tabular-nums', lowTime ? 'border-error/50 bg-error/10 text-error' : 'border-border text-text')}>
+            <span role="timer" aria-label={t('ev.player.timeLeft')} className={cn('inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-sm font-semibold tabular-nums', lowTime ? 'border-error/50 bg-error/10 text-error-text' : 'border-border text-text')}>
               <Timer className="size-4" aria-hidden />{formatClock(left)}
             </span>
           ) : null}
@@ -231,7 +231,7 @@ export function ExamPlayer({ organizationId, attempt: initial, onFinished, onExi
       {passage ? <Sheet open={textOpen} onOpenChange={setTextOpen} title={passage.title || t('ev.player.text')}><Blocks blocks={passage.body} /></Sheet> : null}
       <ConfirmDialog open={confirm} busy={busy} error={error} title={t('ev.player.confirmTitle')} confirmLabel={t('ev.player.confirmSubmit')} onCancel={() => { setConfirm(false); setError(null); }} onConfirm={() => void submit()}
         description={unanswered > 0 ? t('ev.player.confirmUnanswered', { n: unanswered }) : t('ev.player.confirmAll')}>
-        {unanswered > 0 ? <p className="flex items-center gap-2 text-sm text-warning"><WarningCircle className="size-4" aria-hidden />{t('ev.player.confirmHint')}</p> : null}
+        {unanswered > 0 ? <p className="flex items-center gap-2 text-sm text-warning-text"><WarningCircle className="size-4" aria-hidden />{t('ev.player.confirmHint')}</p> : null}
       </ConfirmDialog>
     </div>,
     portalContainer() ?? document.body,
@@ -239,7 +239,7 @@ export function ExamPlayer({ organizationId, attempt: initial, onFinished, onExi
 }
 
 function SaveBadge({ state, t }: { state: SyncState; t: (key: 'ev.player.saved' | 'ev.player.saving' | 'ev.player.offline') => string }) {
-  if (state === 'offline') return <span role="status" className="inline-flex shrink-0 items-center gap-1 rounded-full bg-warning/15 px-2 py-1 text-[11px] font-medium text-warning"><CloudSlash className="size-3.5" aria-hidden /><span className="hidden sm:inline">{t('ev.player.offline')}</span></span>;
+  if (state === 'offline') return <span role="status" className="inline-flex shrink-0 items-center gap-1 rounded-full bg-warning/15 px-2 py-1 text-[11px] font-medium text-warning-text"><CloudSlash className="size-3.5" aria-hidden /><span className="hidden sm:inline">{t('ev.player.offline')}</span></span>;
   if (state === 'saved') return <span role="status" className="inline-flex shrink-0 items-center gap-1 text-[11px] text-text-muted"><CheckCircle className="size-3.5" aria-hidden /><span className="hidden sm:inline">{t('ev.player.saved')}</span></span>;
   return <span role="status" className="inline-flex shrink-0 items-center gap-1 text-[11px] text-text-muted"><span className="size-2 animate-pulse rounded-full bg-accent" aria-hidden /><span className="hidden sm:inline">{t('ev.player.saving')}</span></span>;
 }

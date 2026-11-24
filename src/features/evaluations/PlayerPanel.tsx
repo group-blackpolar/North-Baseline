@@ -66,9 +66,9 @@ export function PlayerPanel({ organizationId, kind }: { organizationId: string; 
 
   return (
     <section aria-label={t('ev.player.title')} className="space-y-3">
-      {error ? <p role="alert" className="rounded-lg border border-error/40 bg-error/10 p-3 text-sm text-error">{error}</p> : null}
+      {error ? <p role="alert" className="rounded-lg border border-error/40 bg-error/10 p-3 text-sm text-error-text">{error}</p> : null}
       {rows.status === 'loading' || categories.status === 'loading' || mode.kind === 'loading' ? <div className="grid gap-3 md:grid-cols-2"><Skeleton className="h-32 rounded-2xl" /><Skeleton className="h-32 rounded-2xl" /></div>
-        : categories.status === 'error' || !view ? <p role="alert" className="rounded-lg border border-error/40 bg-error/10 p-3 text-sm text-error">{t('st.home.error')}</p>
+        : categories.status === 'error' || !view ? <p role="alert" className="rounded-lg border border-error/40 bg-error/10 p-3 text-sm text-error-text">{t('st.home.error')}</p>
         : selected ? <CategoryView name={selected.name} description={selected.description} rows={selected.rows} onBack={() => setOpen(null)} onStart={(row) => { if (row.pacing.navigation === 'FORWARD_ONLY' && !row.openAttemptId) setIntro(row); else void start(row); }} onReview={review} />
         : view.categories.length === 0 && view.uncategorized.total === 0 ? <EmptyState icon={ClipboardText} title={t('ev.player.none')} body={t('ev.player.noneHint')} />
         : <><p className="text-sm text-text-secondary">{t('st.home.hint')}</p><CategoryGrid organizationId={organizationId} view={view} onOpen={setOpen} /></>}

@@ -38,7 +38,7 @@ export function StorageCard({ organizationId, reloadKey = 0 }: { organizationId:
         {rows.map(([label, bytes]) => <div key={label} className="flex items-center justify-between py-1.5"><dt className="text-text-secondary">{label}</dt><dd className="tabular-nums text-text">{formatBytes(bytes, tag)}</dd></div>)}
         {data.byCategory.map((row) => <div key={row.category} className="flex items-center justify-between py-1.5 pl-3"><dt className="text-text-muted">{t(`adm.storage.cat.${row.category}` as 'adm.storage.cat.image')} · {row.count}</dt><dd className="tabular-nums text-text-secondary">{formatBytes(row.bytes, tag)}</dd></div>)}
       </dl>
-      {ratio >= 0.9 ? <p role="alert" className="text-xs text-error">{t('adm.storage.nearLimit')}</p> : null}
+      {ratio >= 0.9 ? <p role="alert" className="text-xs text-error-text">{t('adm.storage.nearLimit')}</p> : null}
     </div>
   );
 }

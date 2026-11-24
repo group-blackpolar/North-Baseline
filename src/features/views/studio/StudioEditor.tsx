@@ -198,7 +198,7 @@ export function StudioEditor({ onExit }: { onExit: () => void }) {
 
   const body = (() => {
     if (loading) return <div className="flex flex-1 items-center justify-center gap-2 text-xs text-text-muted" aria-busy="true"><CircleNotch className="size-5 animate-spin" aria-hidden="true" />{t('admin.loading')}</div>;
-    if (loadError) return <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center"><Warning className="size-8 text-error" aria-hidden="true" /><p className="max-w-sm text-sm text-error">{loadError}</p><Button size="sm" onClick={() => { setLoadError(null); setLoading(true); void reloadDraft().finally(() => setLoading(false)); }}>{t('admin.retry')}</Button></div>;
+    if (loadError) return <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center"><Warning className="size-8 text-error-text" aria-hidden="true" /><p className="max-w-sm text-sm text-error-text">{loadError}</p><Button size="sm" onClick={() => { setLoadError(null); setLoading(true); void reloadDraft().finally(() => setLoading(false)); }}>{t('admin.retry')}</Button></div>;
     if (!activeDocument) return null;
     if (activeMode === 'settings') return <div className="min-h-0 flex-1 overflow-y-auto p-6"><ViewsSettingsTab /></div>;
     if (activeMode === 'revisions') return <div className="min-h-0 flex-1 overflow-y-auto p-6"><ViewsRevisionsTab /></div>;
@@ -241,15 +241,15 @@ export function StudioEditor({ onExit }: { onExit: () => void }) {
       />
       {(conflict || saveError === 'conflict') ? (
         <div role="alert" className="flex shrink-0 items-center gap-2 border-b border-border bg-warning/10 px-4 py-2 text-xs text-text-secondary">
-          <Warning className="size-4 shrink-0 text-warning" aria-hidden="true" /><span className="flex-1">{t('views.autosave.conflict')}</span>
+          <Warning className="size-4 shrink-0 text-warning-text" aria-hidden="true" /><span className="flex-1">{t('views.autosave.conflict')}</span>
           <Button size="sm" variant="outline" onClick={() => setConflictOpen(true)}>{t('st.conflict.resolve')}</Button>
         </div>
       ) : null}
       <ConflictDialog open={conflictOpen} onClose={() => setConflictOpen(false)} />
       {unsafe || (saveStatus === 'error' && saveError && saveError !== 'conflict' && saveError !== 'unsafe') ? (
-        <div role="alert" className="flex shrink-0 items-center gap-2 border-b border-border bg-error/10 px-4 py-2 text-xs text-error"><Warning className="size-4 shrink-0" aria-hidden="true" /><span className="flex-1">{unsafe ? t('views.publishUnsafe') : saveError}</span>{!unsafe ? <Button size="sm" variant="outline" onClick={() => void saveNow()}>{t('admin.retry')}</Button> : null}</div>
+        <div role="alert" className="flex shrink-0 items-center gap-2 border-b border-border bg-error/10 px-4 py-2 text-xs text-error-text"><Warning className="size-4 shrink-0" aria-hidden="true" /><span className="flex-1">{unsafe ? t('views.publishUnsafe') : saveError}</span>{!unsafe ? <Button size="sm" variant="outline" onClick={() => void saveNow()}>{t('admin.retry')}</Button> : null}</div>
       ) : null}
-      {structural.length > 0 ? <div role="alert" className="shrink-0 border-b border-border bg-error/10 px-4 py-2 text-xs text-error">{t('st.structure.invalid')}</div> : null}
+      {structural.length > 0 ? <div role="alert" className="shrink-0 border-b border-border bg-error/10 px-4 py-2 text-xs text-error-text">{t('st.structure.invalid')}</div> : null}
       {recovery ? (
         <div role="status" className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border bg-accent/10 px-4 py-2 text-xs text-text">
           <ArrowCounterClockwise className="size-4 shrink-0 text-accent" aria-hidden="true" />

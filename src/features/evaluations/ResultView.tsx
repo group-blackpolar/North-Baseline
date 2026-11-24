@@ -8,10 +8,10 @@ import { evaluationsApi } from './api';
 import { formatClock, type CompetencyResult, type PerformanceLevel, type ResultView as Result, type ReviewItem } from './model';
 
 const OUTCOME = {
-  correct: { icon: CheckCircle, tone: 'text-success', key: 'ev.outcome.correct' },
-  incorrect: { icon: XCircle, tone: 'text-error', key: 'ev.outcome.incorrect' },
+  correct: { icon: CheckCircle, tone: 'text-success-text', key: 'ev.outcome.correct' },
+  incorrect: { icon: XCircle, tone: 'text-error-text', key: 'ev.outcome.incorrect' },
   omitted: { icon: MinusCircle, tone: 'text-text-muted', key: 'ev.outcome.omitted' },
-  invalid_timeout: { icon: Timer, tone: 'text-warning', key: 'ev.outcome.invalid_timeout' },
+  invalid_timeout: { icon: Timer, tone: 'text-warning-text', key: 'ev.outcome.invalid_timeout' },
 } as const;
 
 /** Level colour by rank inside the evaluation's own table (lowest -> highest), so any number of levels reads the same way. */
@@ -19,8 +19,8 @@ function levelTone(levels: PerformanceLevel[], key: string) {
   const sorted = [...levels].sort((a, b) => a.minPercent - b.minPercent);
   const rank = Math.max(0, sorted.findIndex((level) => level.key === key));
   const ratio = sorted.length > 1 ? rank / (sorted.length - 1) : 1;
-  return ratio < 0.25 ? { text: 'text-error', bar: 'bg-error', chip: 'bg-error/10 text-error' } : ratio < 0.6 ? { text: 'text-warning', bar: 'bg-warning', chip: 'bg-warning/10 text-warning' }
-    : ratio < 1 ? { text: 'text-accent', bar: 'bg-accent', chip: 'bg-accent/10 text-accent' } : { text: 'text-success', bar: 'bg-success', chip: 'bg-success/10 text-success' };
+  return ratio < 0.25 ? { text: 'text-error-text', bar: 'bg-error', chip: 'bg-error/10 text-error-text' } : ratio < 0.6 ? { text: 'text-warning-text', bar: 'bg-warning', chip: 'bg-warning/10 text-warning-text' }
+    : ratio < 1 ? { text: 'text-accent', bar: 'bg-accent', chip: 'bg-accent/10 text-accent' } : { text: 'text-success-text', bar: 'bg-success', chip: 'bg-success/10 text-success-text' };
 }
 
 const LevelChip = ({ levels, level }: { levels: PerformanceLevel[]; level: { key: string; label: string } }) => <span className={cn('inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold', levelTone(levels, level.key).chip)}>{level.label}</span>;
@@ -93,7 +93,7 @@ export function ResultView({ result, title, onBack, organizationId, canRegenerat
           <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="ui-label">{t('st.result.versions')}</h3>
             {canRegenerate && organizationId ? <Button size="sm" variant="ghost" loading={regenerating === 'busy'} onClick={() => void regenerate()}><ArrowsClockwise className="size-4" aria-hidden />{t('st.result.regenerate')}</Button> : null}</div>
           <ul className="space-y-1 text-sm text-text-secondary">{feedback.versions.map((row) => <li key={row.version} className="tabular-nums">v{row.version} · {row.generator} · {t(row.reason === 'REGENERATED' ? 'st.result.reason.REGENERATED' : row.reason === 'BACKFILL' ? 'st.result.reason.BACKFILL' : 'st.result.reason.AUTO')} · {new Date(row.createdAt).toLocaleString()}</li>)}</ul>
-          {regenerating === 'same' ? <p role="status" className="text-xs text-text-muted">{t('st.result.regenSame')}</p> : regenerating === 'new' ? <p role="status" className="text-xs text-success">{t('st.result.regenNew')}</p> : regenerating === 'error' ? <p role="alert" className="text-xs text-error">{t('st.result.regenError')}</p> : null}
+          {regenerating === 'same' ? <p role="status" className="text-xs text-text-muted">{t('st.result.regenSame')}</p> : regenerating === 'new' ? <p role="status" className="text-xs text-success-text">{t('st.result.regenNew')}</p> : regenerating === 'error' ? <p role="alert" className="text-xs text-error-text">{t('st.result.regenError')}</p> : null}
         </section>) : null}
 
       {onBack ? <div className="flex justify-center"><Button variant="primary" onClick={onBack}>{t('ev.result.back')}</Button></div> : null}
@@ -114,8 +114,8 @@ function CompetencyCard({ item, levels }: { item: CompetencyResult; levels: Perf
       <p className="text-sm leading-6 text-text">{item.paragraph}</p>
       {item.masteredTopics.length || item.reinforceTopics.length ? (
         <dl className="space-y-1 text-xs text-text-secondary">
-          {item.masteredTopics.length ? <div><dt className="inline font-medium text-success">{t('st.result.mastered')}: </dt><dd className="inline">{item.masteredTopics.join(' · ')}</dd></div> : null}
-          {item.reinforceTopics.length ? <div><dt className="inline font-medium text-warning">{t('st.result.reinforce')}: </dt><dd className="inline">{item.reinforceTopics.join(' · ')}</dd></div> : null}
+          {item.masteredTopics.length ? <div><dt className="inline font-medium text-success-text">{t('st.result.mastered')}: </dt><dd className="inline">{item.masteredTopics.join(' · ')}</dd></div> : null}
+          {item.reinforceTopics.length ? <div><dt className="inline font-medium text-warning-text">{t('st.result.reinforce')}: </dt><dd className="inline">{item.reinforceTopics.join(' · ')}</dd></div> : null}
         </dl>) : null}
     </li>
   );
@@ -141,7 +141,7 @@ function ReviewCard({ item }: { item: ReviewItem }) {
             <li key={option.id} className={cn('flex items-start gap-2 rounded-lg border p-2.5 text-sm', right ? 'border-success/50 bg-success/10' : mine ? 'border-error/50 bg-error/10' : 'border-border')}>
               <span className="mt-px flex size-6 shrink-0 items-center justify-center rounded-full border border-border-strong text-xs font-semibold">{option.label}</span>
               <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{option.text}</span>
-              {right ? <span className="shrink-0 text-xs font-medium text-success">{t('ev.result.theCorrectOne')}</span> : mine ? <span className="shrink-0 text-xs font-medium text-error">{t('ev.result.yourAnswer')}</span> : null}
+              {right ? <span className="shrink-0 text-xs font-medium text-success-text">{t('ev.result.theCorrectOne')}</span> : mine ? <span className="shrink-0 text-xs font-medium text-error-text">{t('ev.result.yourAnswer')}</span> : null}
             </li>
           );
         })}

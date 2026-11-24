@@ -25,7 +25,7 @@ export function ConfirmDialog({ open, title, description, confirmLabel, destruct
         <Button variant={destructive ? 'destructive' : 'primary'} loading={busy} disabled={disabled} onClick={onConfirm}>{confirmLabel}</Button>
       </>}>
       {children}
-      {error && <p role="alert" className="mt-2 text-xs text-error">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-xs text-error-text">{error}</p>}
     </Dialog>
   );
 }

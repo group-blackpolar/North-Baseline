@@ -10,13 +10,13 @@ import { REGISTERED_PERMISSIONS, cancelAccessRequest, createAccessRequest, decid
 import { permissionLabelKey } from './permissionCatalog';
 import { Loading, Notice, selectClass, useBusy, useList } from './ui';
 
-const STATUS_TONE: Record<AccessRequest['status'], string> = { PENDING: 'text-accent', APPROVED: 'text-success', DENIED: 'text-error', CANCELLED: 'text-text-muted' };
+const STATUS_TONE: Record<AccessRequest['status'], string> = { PENDING: 'text-accent', APPROVED: 'text-success-text', DENIED: 'text-error-text', CANCELLED: 'text-text-muted' };
 
 /** Shared by both cards: "caduca el …" for a temporary grant, empty for a permanent one. */
 export function ExpiryNote({ expiresAt }: { expiresAt: string | null | undefined }) {
   const { t, locale } = useI18n();
   if (!expiresAt) return null;
-  return <span className="text-[11px] text-warning">{t('ar.expires', { date: new Date(expiresAt).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' }) })}</span>;
+  return <span className="text-[11px] text-warning-text">{t('ar.expires', { date: new Date(expiresAt).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' }) })}</span>;
 }
 
 /** Any member can ask for a permission they do not have, and follow or withdraw their own requests. */

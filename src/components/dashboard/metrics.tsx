@@ -13,7 +13,7 @@ type IconType = ComponentType<{ className?: string }>;
 export type Tone = 'neutral' | 'positive' | 'negative' | 'warning' | 'info';
 
 const TONE_TEXT: Record<Tone, string> = {
-  neutral: 'text-text-secondary', positive: 'text-success', negative: 'text-error', warning: 'text-warning', info: 'text-accent',
+  neutral: 'text-text-secondary', positive: 'text-success-text', negative: 'text-error-text', warning: 'text-warning-text', info: 'text-accent',
 };
 
 /** Percentage change between two numbers; null when it is undefined (no baseline) instead of Infinity/NaN. */

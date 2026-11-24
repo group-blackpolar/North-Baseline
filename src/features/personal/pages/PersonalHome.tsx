@@ -101,7 +101,7 @@ export function PersonalHome({ user }: { user: SessionUser }) {
                         </span>
                         <span className="mt-auto flex items-center justify-between gap-2 text-[11.5px] text-text-muted">
                           <span className="inline-flex items-center gap-1.5"><Clock size={13} aria-hidden="true" />{last ? t('home.lastUsed', { when: ago(last) }) : t('home.neverUsed')}</span>
-                          {organization.status && organization.status !== 'ACTIVE' ? <span className="rounded-full border border-warning/40 px-2 py-0.5 text-[10.5px] font-semibold text-warning">{organization.status}</span> : null}
+                          {organization.status && organization.status !== 'ACTIVE' ? <span className="rounded-full border border-warning/40 px-2 py-0.5 text-[10.5px] font-semibold text-warning-text">{organization.status}</span> : null}
                           <span className="inline-flex items-center gap-1 font-semibold text-polar">{t('home.open')}<ArrowRight size={13} weight="bold" className="transition-transform group-hover/org:translate-x-0.5" aria-hidden="true" /></span>
                         </span>
                       </button>

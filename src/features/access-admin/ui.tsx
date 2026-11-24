@@ -25,8 +25,8 @@ export function errorText(error: unknown) {
 }
 
 export function Notice({ error, ok }: { error?: string | null; ok?: string | null }) {
-  if (error) return <p role="alert" className="flex items-start gap-1.5 text-xs text-error"><WarningCircle className="mt-px size-3.5 shrink-0" />{error}</p>;
-  if (ok) return <p role="status" className="text-xs text-success">{ok}</p>;
+  if (error) return <p role="alert" className="flex items-start gap-1.5 text-xs text-error-text"><WarningCircle className="mt-px size-3.5 shrink-0" />{error}</p>;
+  if (ok) return <p role="status" className="text-xs text-success-text">{ok}</p>;
   return null;
 }
 

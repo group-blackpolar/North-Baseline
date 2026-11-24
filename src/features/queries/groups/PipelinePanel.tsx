@@ -46,7 +46,7 @@ export function PipelinePanel({ organizationId, groupId, datasets }: { organizat
 
   return (
     <div className="space-y-4">
-      <p role="note" className={`rounded-lg border px-3 py-2 text-xs ${data.runnerEnabled ? 'border-border text-text-secondary' : 'border-warning/40 bg-warning/5 text-warning'}`}>{data.runnerEnabled ? t('dg.pl.runnerOn') : t('dg.pl.runnerOff')}</p>
+      <p role="note" className={`rounded-lg border px-3 py-2 text-xs ${data.runnerEnabled ? 'border-border text-text-secondary' : 'border-warning/40 bg-warning/5 text-warning-text'}`}>{data.runnerEnabled ? t('dg.pl.runnerOn') : t('dg.pl.runnerOff')}</p>
       <Notice error={error} ok={ok} />
 
       <section className="space-y-2">

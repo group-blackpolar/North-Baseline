@@ -131,11 +131,11 @@ export function CreateUserDialog({ open, organizationId, groups, canAssignGroups
             <ul className="list-disc space-y-0.5 pl-4">
               {template && template.datasetIds.length > 0 ? <li>{t('tpl.dialog.data', { n: template.datasetIds.length })}</li> : null}
               {template && template.permissions.length > 0 ? <li>{t('tpl.dialog.perms', { n: template.permissions.length })}</li> : null}
-              {role === 'ADMIN' ? <li className="text-warning">{t('tpl.dialog.admin')}</li> : null}
+              {role === 'ADMIN' ? <li className="text-warning-text">{t('tpl.dialog.admin')}</li> : null}
               {!template || template.datasetIds.length === 0 ? <li className="text-text-muted">{t('tpl.dialog.noData')}</li> : null}
             </ul>
           </div>
-          {error ? <p role="alert" className="text-xs text-error">{error}</p> : null}
+          {error ? <p role="alert" className="text-xs text-error-text">{error}</p> : null}
           <button type="submit" className="hidden" aria-hidden="true" tabIndex={-1} />
         </form>
       )}

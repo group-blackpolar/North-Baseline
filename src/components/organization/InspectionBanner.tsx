@@ -32,7 +32,7 @@ export function InspectionBanner({ organization }: { organization: InspectedOrga
 
   return (
     <div role="status" className="flex shrink-0 items-center gap-3 border-b border-warning/40 bg-warning/10 px-3 py-1.5 text-xs text-text">
-      <Eye className="size-4 shrink-0 text-warning" weight="bold" />
+      <Eye className="size-4 shrink-0 text-warning-text" weight="bold" />
       <OrganizationAvatar name={organization.name} iconData={organization.iconData} className="size-5 rounded-md text-[10px]" />
       <span className="min-w-0 flex-1 truncate"><span className="font-semibold">{t('adm.inspect.banner')}</span> · {organization.name} · <span className="text-text-secondary">{t('adm.inspect.readOnly')}</span></span>
       <Button size="sm" variant="outline" loading={busy} onClick={() => void exit()}>{t('adm.inspect.exit')}</Button>

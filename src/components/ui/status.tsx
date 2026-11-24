@@ -7,10 +7,10 @@ const statusVariants = cva('inline-flex items-center gap-1.5 rounded-full px-2 p
   variants: {
     tone: {
       neutral: 'bg-surface-active text-text-secondary [--dot:var(--color-text-muted)]',
-      active: 'bg-success/12 text-success [--dot:var(--color-success)]',
-      pending: 'bg-warning/12 text-warning [--dot:var(--color-warning)]',
+      active: 'bg-success/12 text-success-text [--dot:var(--color-success)]',
+      pending: 'bg-warning/12 text-warning-text [--dot:var(--color-warning)]',
       info: 'bg-accent-soft text-accent [--dot:var(--color-accent)]',
-      error: 'bg-error/12 text-error [--dot:var(--color-error)]',
+      error: 'bg-error/12 text-error-text [--dot:var(--color-error)]',
     },
   },
   defaultVariants: { tone: 'neutral' },

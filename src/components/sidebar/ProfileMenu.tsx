@@ -79,7 +79,7 @@ export function ProfileMenu({ user }: { user: SessionUser }) {
             role="menuitem"
             disabled={isLoggingOut}
             onClick={() => void handleLogout()}
-            className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-sm text-text hover:bg-error/10 hover:text-error transition-colors duration-(--duration-fast) disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-sm text-text hover:bg-error/10 hover:text-error-text transition-colors duration-(--duration-fast) disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {isLoggingOut ? <CircleNotch className="w-4 h-4 animate-spin" /> : <SignOut className="w-4 h-4" />}
             {isLoggingOut

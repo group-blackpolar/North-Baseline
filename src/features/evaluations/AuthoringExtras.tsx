@@ -25,7 +25,7 @@ export function CategoryPicker({ organizationId, evaluationId, value, disabled, 
         <option value="">{t('st.builder.noCategory')}</option>
         {(list.data?.categories ?? []).map((category) => <option key={category.id} value={category.id}>{category.name}{category.status === 'ARCHIVED' ? ` (${t('ev.status.ARCHIVED')})` : ''}</option>)}
       </select>
-      {error ? <span role="alert" className="text-xs text-error">{error}</span> : null}
+      {error ? <span role="alert" className="text-xs text-error-text">{error}</span> : null}
     </label>
   );
 }
@@ -124,7 +124,7 @@ export function CategoryAdmin({ organizationId, canManage }: { organizationId: s
               {image ? <img src={image} alt="" className="h-16 w-full rounded-md object-cover opacity-70" /> : null}
               <div className="flex flex-wrap gap-2"><input type="file" accept="image/png,image/jpeg,image/webp" aria-label={t('st.builder.catImage')} className="text-xs" onChange={(event) => void upload(event.target.files?.[0])} />{editing.imageAssetId ? <Button size="sm" variant="ghost" onClick={() => setEditing({ ...editing, imageAssetId: null })}>{t('st.builder.catImageRemove')}</Button> : null}</div></div>
             {editing.id ? <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={editing.status === 'ARCHIVED'} onChange={(event) => setEditing({ ...editing, status: event.target.checked ? 'ARCHIVED' : 'ACTIVE' })} />{t('st.builder.catArchived')}</label> : null}
-            {error ? <p role="alert" className="text-sm text-error">{error}</p> : null}
+            {error ? <p role="alert" className="text-sm text-error-text">{error}</p> : null}
           </div>) : null}
       </Dialog>
     </section>

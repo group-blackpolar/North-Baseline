@@ -25,7 +25,7 @@ function Thumb({ organizationId, documentId, attachment, onRemove, removable, la
   return (
     <li className="group relative size-24 overflow-hidden rounded-lg border border-border bg-surface-hover">
       {url ? <img src={url} alt={attachment.filename} className="size-full object-cover" /> : <div className={cn('size-full', failed ? 'bg-error/10' : 'animate-pulse')} />}
-      {removable && <button type="button" onClick={onRemove} aria-label={`${label} ${attachment.filename}`} className="absolute right-1 top-1 rounded-full bg-background/90 p-1 text-text-secondary opacity-0 shadow-soft transition-opacity hover:text-error focus-visible:opacity-100 group-hover:opacity-100"><X className="size-3.5" /></button>}
+      {removable && <button type="button" onClick={onRemove} aria-label={`${label} ${attachment.filename}`} className="absolute right-1 top-1 rounded-full bg-background/90 p-1 text-text-secondary opacity-0 shadow-soft transition-opacity hover:text-error-text focus-visible:opacity-100 group-hover:opacity-100"><X className="size-3.5" /></button>}
     </li>
   );
 }
@@ -217,7 +217,7 @@ export function DocumentEditor({ organizationId, type, existing, onSaved, onCanc
           {pending.map((entry) => (
             <li key={entry.key} className="group relative size-24 overflow-hidden rounded-lg border border-dashed border-border-strong">
               <img src={entry.url} alt={entry.file.name} className="size-full object-cover" />
-              <button type="button" onClick={() => dropPending(entry.key)} aria-label={`${t('documents.removeAttachment')} ${entry.file.name}`} className="absolute right-1 top-1 rounded-full bg-background/90 p-1 text-text-secondary shadow-soft hover:text-error"><X className="size-3.5" /></button>
+              <button type="button" onClick={() => dropPending(entry.key)} aria-label={`${t('documents.removeAttachment')} ${entry.file.name}`} className="absolute right-1 top-1 rounded-full bg-background/90 p-1 text-text-secondary shadow-soft hover:text-error-text"><X className="size-3.5" /></button>
             </li>
           ))}
           <li>
@@ -231,7 +231,7 @@ export function DocumentEditor({ organizationId, type, existing, onSaved, onCanc
       </section>
 
       <ErrorNote message={error} />
-      {submitted && !valid && !error && <p role="alert" className="text-xs text-error">{t('documents.invalid')}</p>}
+      {submitted && !valid && !error && <p role="alert" className="text-xs text-error-text">{t('documents.invalid')}</p>}
       <div data-bottom-bar className="sticky bottom-0 z-(--z-sticky) -mx-1 flex justify-end gap-2 border-t border-border bg-background/90 px-1 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur max-md:[&>button]:flex-1">
         <Button variant="secondary" onClick={() => void save(false)} disabled={saving !== null}><FloppyDisk className="size-4" />{saving === 'draft' ? t('documents.saving') : t('documents.saveDraft')}</Button>
         <Button variant="accent" onClick={() => void save(true)} disabled={saving !== null}>{saving === 'final' ? t('documents.saving') : t('documents.finalize')}</Button>

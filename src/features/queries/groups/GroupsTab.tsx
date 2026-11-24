@@ -168,7 +168,7 @@ function GroupSheet({ organizationId, groupId, onClose, onChanged }: { organizat
                     <label className="space-y-1 text-xs"><span className="text-text-secondary">{t('dg.ds.end')}</span><Input type="date" value={end} min={start || undefined} onChange={(event) => { setEnd(event.target.value); setOverlap(false); }} /></label>
                   </div>
                   <label className="block space-y-1 text-xs"><span className="text-text-secondary">{t('dg.ds.label')}</span><Input value={label} maxLength={60} onChange={(event) => setLabel(event.target.value)} /></label>
-                  {overlap ? <p role="alert" className="text-xs text-warning">{t('dg.ds.overlap')}</p> : null}
+                  {overlap ? <p role="alert" className="text-xs text-warning-text">{t('dg.ds.overlap')}</p> : null}
                   <Button variant={overlap ? 'secondary' : 'accent'} loading={busy === 'add'} disabled={!pick || Boolean(start && end && end < start)} onClick={() => add(overlap)}>{overlap ? t('dg.ds.overlapConfirm') : t('dg.ds.add')}</Button>
                 </>
               )}
@@ -202,7 +202,7 @@ function GroupSheet({ organizationId, groupId, onClose, onChanged }: { organizat
               <div className="space-y-1.5 text-xs text-text-secondary">
                 <p>{t('dg.delete.scope', { datasets: deleting.datasets })}</p>
                 {deleting.bindings > 0 ? <p>{t('dg.delete.bindings', { bindings: deleting.bindings, panels: deleting.panels })}</p> : null}
-                {deleting.runningImports > 0 ? <p role="alert" className="text-error">{t('dg.delete.running')}</p> : null}
+                {deleting.runningImports > 0 ? <p role="alert" className="text-error-text">{t('dg.delete.running')}</p> : null}
               </div>
             ) : null}
           </ConfirmDialog>

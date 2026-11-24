@@ -112,7 +112,7 @@ export function StudioToolbar({ compact, exiting, issues, onExit, onPublish, onV
         <FullscreenButton />
         <Status tone={stateTone[state]} role="status" aria-live="polite">{t(`st.save.${state}` as 'st.save.saved')}</Status>
         <Button size="sm" variant="ghost" onClick={onValidate} loading={validating} aria-label={t('st.toolbar.check')} title={t('st.toolbar.check')}>
-          {issues && issues.errors > 0 ? <WarningCircle className="text-error" aria-hidden="true" /> : <Check aria-hidden="true" />}
+          {issues && issues.errors > 0 ? <WarningCircle className="text-error-text" aria-hidden="true" /> : <Check aria-hidden="true" />}
           <span className="max-lg:sr-only">{issues ? (issues.errors ? t('st.toolbar.errors', { n: issues.errors }) : issues.warnings ? t('st.toolbar.warnings', { n: issues.warnings }) : t('st.toolbar.healthy')) : t('st.toolbar.check')}</span>
         </Button>
         <Button size="sm" variant="outline" onClick={() => void saveNow()} disabled={saving || !isDirty} aria-label={t('st.toolbar.save')}>

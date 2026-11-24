@@ -105,7 +105,7 @@ export function UsersScreen({ canManage = false }: { canManage?: boolean }) {
       key: 'status',
       header: t('pa.col.status'),
       render: (row) => (
-        <span className={row.status === 'ACTIVE' ? 'text-success' : 'text-error'}>{row.status}</span>
+        <span className={row.status === 'ACTIVE' ? 'text-success-text' : 'text-error-text'}>{row.status}</span>
       ),
     },
     { key: 'orgs', header: t('adm.col.orgs'), render: (row) => (row.organizationCount ?? 0).toLocaleString(locale) },

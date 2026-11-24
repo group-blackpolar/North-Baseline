@@ -149,7 +149,7 @@ export function useViewActions(input: ViewActionsInput) {
             {moveTargets.map((item) => <option key={item.id} value={item.id}>{item.kind === 'SUBCATEGORY' ? `${localName(item.categoryName, locale)} / ` : ''}{localName(item.name, locale)}</option>)}
           </select>
         </label>
-        {dialogError ? <p role="alert" className="mt-2 text-xs text-error">{dialogError}</p> : null}
+        {dialogError ? <p role="alert" className="mt-2 text-xs text-error-text">{dialogError}</p> : null}
       </Dialog>
     </>
   );

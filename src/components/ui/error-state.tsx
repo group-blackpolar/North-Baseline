@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 export function ErrorState({ message, onRetry, compact, className }: { message?: string | null; onRetry?: () => void; compact?: boolean; className?: string }) {
   const { t } = useI18n();
   return (
-    <div role="alert" className={cn(compact ? 'flex flex-wrap items-center gap-2 rounded-lg border border-error/30 bg-error/10 px-3 py-2 text-xs text-error' : 'flex flex-col items-center gap-2 rounded-xl border border-dashed border-error/40 px-6 py-8 text-center', className)}>
+    <div role="alert" className={cn(compact ? 'flex flex-wrap items-center gap-2 rounded-lg border border-error/30 bg-error/10 px-3 py-2 text-xs text-error-text' : 'flex flex-col items-center gap-2 rounded-xl border border-dashed border-error/40 px-6 py-8 text-center', className)}>
       <Icon icon={WarningCircle} size={compact ? 'sm' : 'xl'} weight={compact ? 'regular' : 'duotone'} />
       <div className={compact ? 'min-w-0 flex-1' : ''}>
         <p className={compact ? 'font-medium' : 'text-sm font-medium text-text'}>{t('state.loadError')}</p>

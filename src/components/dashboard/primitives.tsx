@@ -8,7 +8,7 @@ export function MetricCard({ label, value, delta, icon: Icon }: { label: string;
       <div className="min-w-0">
         <p className="ui-label pb-1">{label}</p>
         <p className="font-display text-2xl font-semibold text-text tabular-nums">{value}</p>
-        {delta && <p className="text-xs text-success mt-1">{delta}</p>}
+        {delta && <p className="text-xs text-success-text mt-1">{delta}</p>}
       </div>
       {Icon && <div className="size-9 rounded-lg bg-surface-active flex items-center justify-center shrink-0"><Icon className="w-4 h-4 text-text-secondary" /></div>}
     </div>

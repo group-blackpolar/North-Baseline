@@ -8,7 +8,7 @@ import { useShellMode } from '@/lib/responsive';
 import type { AppNotification } from '@/context/NotificationContext';
 
 const ICON = { success: CheckCircle, error: WarningCircle, warning: Warning, info: Info } as const;
-const TONE = { success: 'text-success', error: 'text-error', warning: 'text-warning', info: 'text-accent' } as const;
+const TONE = { success: 'text-success-text', error: 'text-error-text', warning: 'text-warning-text', info: 'text-accent' } as const;
 
 /**
  * Transient toast for notifications pushed from this tab (the bell keeps the history).

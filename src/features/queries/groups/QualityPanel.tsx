@@ -17,16 +17,16 @@ export function QualityPanel({ organizationId, group }: { organizationId: string
     <div className="space-y-4">
       <p className="flex items-center gap-2 text-xs">
         <Status tone={group.summary.health === 'ISSUES' ? 'error' : group.summary.health === 'OK' ? 'active' : 'neutral'}>{t(`dg.health.${group.summary.health}`)}</Status>
-        {group.summary.datasetsWithIssues > 0 ? <span className="text-error">{t('dg.q.failing', { count: group.summary.datasetsWithIssues })}</span> : null}
+        {group.summary.datasetsWithIssues > 0 ? <span className="text-error-text">{t('dg.q.failing', { count: group.summary.datasetsWithIssues })}</span> : null}
       </p>
       <section className="space-y-1.5">
         <h3 className="ui-label">{t('dg.q.drift')}</h3>
-        {drift.length === 0 ? <p className="text-xs text-success">{t('dg.q.noDrift')}</p> : (
+        {drift.length === 0 ? <p className="text-xs text-success-text">{t('dg.q.noDrift')}</p> : (
           <ul className="divide-y divide-border/60 rounded-lg border border-border text-xs">
             {drift.map((field) => (
               <li key={field.key} className="space-y-0.5 px-3 py-2">
-                <p className="flex items-center gap-1.5 font-medium"><Warning className="size-3.5 text-warning" />{field.key}<span className="mono-data font-normal text-text-muted">{field.types.join(' / ')}</span></p>
-                {field.typeConflict ? <p className="text-error">{t('dg.q.typeConflict')}</p> : null}
+                <p className="flex items-center gap-1.5 font-medium"><Warning className="size-3.5 text-warning-text" />{field.key}<span className="mono-data font-normal text-text-muted">{field.types.join(' / ')}</span></p>
+                {field.typeConflict ? <p className="text-error-text">{t('dg.q.typeConflict')}</p> : null}
                 {field.missingIn.length ? <p className="text-text-secondary">{t('dg.q.missingIn', { list: field.missingIn.join(', ') })}</p> : null}
               </li>
             ))}

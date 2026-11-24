@@ -64,7 +64,7 @@ export function ContextMenu({ x, y, items, label, onClose }: { x: number; y: num
             onClick={() => { if (item.disabled) return; onClose(false); item.onSelect(); }}
             className={cn(
               'flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs outline-none transition-colors duration-(--duration-fast) pointer-coarse:min-h-(--touch-min)',
-              item.disabled ? 'cursor-not-allowed text-text-muted opacity-50' : item.danger ? 'text-error hover:bg-error/10 focus-visible:bg-error/10' : 'text-text hover:bg-surface-hover focus-visible:bg-surface-hover',
+              item.disabled ? 'cursor-not-allowed text-text-muted opacity-50' : item.danger ? 'text-error-text hover:bg-error/10 focus-visible:bg-error/10' : 'text-text hover:bg-surface-hover focus-visible:bg-surface-hover',
             )}
           >
             {item.icon ? <span className="grid size-4 shrink-0 place-items-center text-text-muted">{item.icon}</span> : <span className="size-4 shrink-0" />}

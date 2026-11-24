@@ -88,7 +88,7 @@ export function CreateAccountDialog({ open, onOpenChange, onCreated }: { open: b
         </label>
         <label className="flex items-start gap-2 text-xs text-text-secondary pointer-coarse:min-h-(--touch-min)"><input type="checkbox" className="mt-0.5" checked={changeRequired} onChange={(event) => setChangeRequired(event.target.checked)} /><span>{t('pa.create.changeRequired')}</span></label>
         <p className="rounded-md bg-accent-soft px-3 py-2 text-xs text-text-secondary">{t('pa.create.verifiedNote')}</p>
-        {error ? <p role="alert" className="text-xs text-error">{error}</p> : null}
+        {error ? <p role="alert" className="text-xs text-error-text">{error}</p> : null}
       </form>
     </Dialog>
   );

@@ -11,7 +11,7 @@ export function ReportError({ status, message, className, onRetry, compact = fal
   const forbidden = isForbidden(status);
   const Icon = forbidden ? LockKey : WarningCircle;
   return (
-    <div role={forbidden ? 'status' : 'alert'} className={cn('flex min-h-0 flex-1 flex-col items-center justify-center gap-2 px-3 text-center text-xs', compact ? 'min-h-16' : 'min-h-32', forbidden ? 'text-text-muted' : 'text-error', className)}>
+    <div role={forbidden ? 'status' : 'alert'} className={cn('flex min-h-0 flex-1 flex-col items-center justify-center gap-2 px-3 text-center text-xs', compact ? 'min-h-16' : 'min-h-32', forbidden ? 'text-text-muted' : 'text-error-text', className)}>
       <Icon className={compact ? 'size-4 shrink-0' : 'size-5 shrink-0'} aria-hidden="true" />
       <span>{forbidden ? t('analytics.forbidden') : message || t('analytics.error')}</span>
       {onRetry && !forbidden ? <button type="button" className="rounded-md border border-border px-2.5 py-1 font-medium text-text hover:bg-surface-hover" onClick={onRetry}>{t('flt.retry')}</button> : null}

@@ -131,7 +131,7 @@ const CanvasItem = memo(function CanvasItem({ organizationId, sectionId, compone
             ><DotsSixVertical className="size-4" weight="bold" aria-hidden="true" /></span>
             <span className="px-1 text-[11px] font-medium text-text-secondary">{label}</span>
             <IconButton size="icon-sm" label={t('st.canvas.duplicate')} icon={<Copy />} onClick={() => actions.duplicate(component.id)} />
-            <IconButton size="icon-sm" label={t('st.canvas.remove')} icon={<Trash />} onClick={() => actions.remove(component.id)} className="hover:text-error" />
+            <IconButton size="icon-sm" label={t('st.canvas.remove')} icon={<Trash />} onClick={() => actions.remove(component.id)} className="hover:text-error-text" />
           </div>
           {HANDLES.map(({ handle, className, cursor }) => (
             <span
@@ -179,7 +179,7 @@ function SectionHeader({ section, index, count, selected, locale, onOpenLibrary 
       <IconButton size="icon-sm" label={t('st.section.moveUp')} icon={<ArrowUp />} disabled={index === 0} onClick={() => edit((doc) => moveSection(doc, section.id, -1))} />
       <IconButton size="icon-sm" label={t('st.section.moveDown')} icon={<ArrowDown />} disabled={index === count - 1} onClick={() => edit((doc) => moveSection(doc, section.id, 1))} />
       <IconButton size="icon-sm" label={t('st.section.duplicate')} icon={<Copy />} onClick={() => { const doc = getDocument(); const next = doc ? duplicateSection(doc, section.id) : null; if (next) commit(next.doc); }} />
-      <IconButton size="icon-sm" label={t('st.section.remove')} icon={<Trash />} onClick={() => edit((doc) => removeSection(doc, section.id))} className="hover:text-error" />
+      <IconButton size="icon-sm" label={t('st.section.remove')} icon={<Trash />} onClick={() => edit((doc) => removeSection(doc, section.id))} className="hover:text-error-text" />
     </div>
   );
 }

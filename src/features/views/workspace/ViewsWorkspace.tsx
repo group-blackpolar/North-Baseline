@@ -198,7 +198,7 @@ export function ViewsWorkspace({ loadError, onRetry, onOpenEditor }: { loadError
         <div className="@container min-h-0 flex-1 overflow-y-auto">
           <div className="mx-auto w-full max-w-[1680px] space-y-4 p-3 lg:p-4">
             {loadError ? (
-              <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg border border-error/30 bg-error/10 px-3 py-2 text-xs text-error"><Warning className="size-4 shrink-0" /><span className="min-w-0 flex-1">{loadError}</span><Button size="sm" variant="outline" onClick={onRetry}>{t('error.retry')}</Button></div>
+              <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg border border-error/30 bg-error/10 px-3 py-2 text-xs text-error-text"><Warning className="size-4 shrink-0" /><span className="min-w-0 flex-1">{loadError}</span><Button size="sm" variant="outline" onClick={onRetry}>{t('error.retry')}</Button></div>
             ) : null}
 
             <section aria-label={t('adm2.views.overview')} className="space-y-3">
@@ -237,7 +237,7 @@ export function ViewsWorkspace({ loadError, onRetry, onOpenEditor }: { loadError
                       {health.length === 0 ? <p className="text-xs text-text-secondary">{loading ? t('admin.loading') : t('adm2.views.health.none')}</p> : (
                         <ul className="space-y-1">
                           {health.slice(0, 5).map((issue) => { const resource = resources.find((item) => item.id === issue.resourceId); return resource ? (
-                            <li key={issue.id}><button type="button" onClick={() => { setSelectedId(resource.id); if (!wide) setInspectorSheet(true); }} className="flex w-full items-start gap-1.5 rounded-md px-1 py-0.5 text-left text-xs hover:bg-surface-hover"><Warning className={cn('mt-0.5 size-3 shrink-0', issue.severity === 'warning' ? 'text-warning' : 'text-text-muted')} /><span className="min-w-0"><span className="block truncate text-text">{localName(resource.name, locale)}</span><span className="block truncate text-[11px] text-text-muted">{t(`adm2.views.health.${issue.code}` as never)}</span></span></button></li>
+                            <li key={issue.id}><button type="button" onClick={() => { setSelectedId(resource.id); if (!wide) setInspectorSheet(true); }} className="flex w-full items-start gap-1.5 rounded-md px-1 py-0.5 text-left text-xs hover:bg-surface-hover"><Warning className={cn('mt-0.5 size-3 shrink-0', issue.severity === 'warning' ? 'text-warning-text' : 'text-text-muted')} /><span className="min-w-0"><span className="block truncate text-text">{localName(resource.name, locale)}</span><span className="block truncate text-[11px] text-text-muted">{t(`adm2.views.health.${issue.code}` as never)}</span></span></button></li>
                           ) : null; })}
                           {health.length > 5 ? <li className="px-1 text-[11px] text-text-muted">{t('adm2.views.health.more', { count: health.length - 5 })}</li> : null}
                         </ul>

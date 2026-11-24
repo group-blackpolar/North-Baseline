@@ -96,7 +96,7 @@ export function PermissionsScreen() {
             <ul className="flex flex-wrap gap-2">
               {(capabilities.data ?? []).map((grant) => (
                 <li key={grant.capability} className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-xs">
-                  <ShieldCheck className="h-3.5 w-3.5 text-success" />
+                  <ShieldCheck className="h-3.5 w-3.5 text-success-text" />
                   <span className="mono-data">{grant.capability}</span>
                   <span className="text-text-muted">{formatDate(grant.createdAt, locale)}</span>
                 </li>

@@ -41,9 +41,9 @@ export function ReportCard({ name, description, icon: Glyph, accent, image, stat
             <Glyph size={24} weight="duotone" aria-hidden="true" />
           </span>
           {state === 'allowed' ? (
-            <span className="inline-flex items-center rounded-full border border-success/40 bg-surface px-2.5 py-1 text-[11px] font-medium text-success">{labels.allowed}</span>
+            <span className="inline-flex items-center rounded-full border border-success/40 bg-surface px-2.5 py-1 text-[11px] font-medium text-success-text">{labels.allowed}</span>
           ) : StateIcon ? (
-            <span className={cn('inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-surface px-2.5 py-1 text-[11px] font-medium', state === 'unknown' ? 'text-warning' : 'text-text-secondary')}>
+            <span className={cn('inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-surface px-2.5 py-1 text-[11px] font-medium', state === 'unknown' ? 'text-warning-text' : 'text-text-secondary')}>
               <StateIcon size={14} weight={state === 'restricted' ? 'fill' : 'regular'} aria-hidden="true" />{labels[state]}
             </span>
           ) : null}

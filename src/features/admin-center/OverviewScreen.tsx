@@ -93,7 +93,7 @@ export function OverviewScreen({ organizationId }: { organizationId: string }) {
             <p className="mono-data truncate text-xs text-text-secondary">/{organization.data?.slug ?? '—'}</p>
             {organization.data ? <div className="flex flex-wrap items-center gap-2 pt-1"><Status tone={toneForStatus(organization.data.status)}>{organization.data.status}</Status><span className="text-[11px] text-text-muted">{t('adm2.overview.since', { date: new Date(organization.data.createdAt).toLocaleDateString(locale) })}</span></div> : null}
             {organization.data?.description ? <p className="line-clamp-2 pt-1 text-xs text-text-secondary">{organization.data.description}</p> : null}
-            {organization.status === 'error' || organization.status === 'forbidden' ? <p role="alert" className="text-xs text-error">{organization.error}</p> : null}
+            {organization.status === 'error' || organization.status === 'forbidden' ? <p role="alert" className="text-xs text-error-text">{organization.error}</p> : null}
           </div>
         </div>
 
@@ -115,7 +115,7 @@ export function OverviewScreen({ organizationId }: { organizationId: string }) {
             <ul className="space-y-2">
               {alerts.map((alert) => (
                 <li key={alert.id} className="flex items-start gap-2 rounded-lg border border-border bg-surface-hover/40 p-2.5">
-                  <Icon icon={alert.tone === 'error' ? ShieldWarning : Warning} size="sm" className={cn('mt-0.5', alert.tone === 'error' ? 'text-error' : alert.tone === 'pending' ? 'text-warning' : 'text-text-muted')} />
+                  <Icon icon={alert.tone === 'error' ? ShieldWarning : Warning} size="sm" className={cn('mt-0.5', alert.tone === 'error' ? 'text-error-text' : alert.tone === 'pending' ? 'text-warning-text' : 'text-text-muted')} />
                   <p className="min-w-0 flex-1 text-xs text-text">{alert.text}</p>
                   {alert.action ? <Button size="sm" variant="ghost" onClick={alert.action}>{alert.actionLabel}</Button> : null}
                 </li>
@@ -152,7 +152,7 @@ export function OverviewScreen({ organizationId }: { organizationId: string }) {
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <DashboardCard title={t('adm2.activity.title')} description={t('adm2.activity.hint')} actions={can('audit.read') ? <Button size="sm" variant="ghost" onClick={() => go('audit')}>{t('adm2.activity.all')}</Button> : undefined}>
-          {audit.status === 'loading' ? <Skeleton className="h-24 w-full" /> : audit.status === 'forbidden' ? <p className="text-xs text-text-secondary">{t('adm2.audit.forbidden')}</p> : audit.status === 'error' ? <p role="alert" className="text-xs text-error">{audit.error}</p> : (audit.data ?? []).length === 0 ? <p className="text-xs text-text-secondary">{t('adm.audit.empty')}</p> : (
+          {audit.status === 'loading' ? <Skeleton className="h-24 w-full" /> : audit.status === 'forbidden' ? <p className="text-xs text-text-secondary">{t('adm2.audit.forbidden')}</p> : audit.status === 'error' ? <p role="alert" className="text-xs text-error-text">{audit.error}</p> : (audit.data ?? []).length === 0 ? <p className="text-xs text-text-secondary">{t('adm.audit.empty')}</p> : (
             <ol className="space-y-2">
               {(audit.data ?? []).map((entry) => (
                 <li key={entry.id} className="flex items-start gap-2.5 text-xs">

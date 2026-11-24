@@ -122,8 +122,8 @@ export function ProfilePage({ sub, user }: { sub: string; user: SessionUser }) {
         <DashboardCard title={t('profile.identitySecurity')} description={t('profile.securityHint')}>
           <div className="flex items-start gap-3 rounded-lg border border-border bg-surface-hover/50 p-3">
             {profile.emailVerified
-              ? <CheckCircle className="mt-0.5 size-4 shrink-0 text-success" />
-              : <WarningCircle className="mt-0.5 size-4 shrink-0 text-warning" />}
+              ? <CheckCircle className="mt-0.5 size-4 shrink-0 text-success-text" />
+              : <WarningCircle className="mt-0.5 size-4 shrink-0 text-warning-text" />}
             <div>
               <p className="text-sm font-medium text-text">
                 {profile.emailVerified ? t('profile.emailVerified') : t('profile.emailPending')}
@@ -177,7 +177,7 @@ export function ProfilePage({ sub, user }: { sub: string; user: SessionUser }) {
               {saving ? t('profile.saving') : t('profile.save')}
             </Button>
             {message && (
-              <p role={message.type === 'error' ? 'alert' : 'status'} className={cn('text-xs', message.type === 'success' ? 'text-success' : 'text-error')}>
+              <p role={message.type === 'error' ? 'alert' : 'status'} className={cn('text-xs', message.type === 'success' ? 'text-success-text' : 'text-error-text')}>
                 {message.text}
               </p>
             )}

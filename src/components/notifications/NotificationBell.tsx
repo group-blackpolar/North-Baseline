@@ -9,9 +9,9 @@ import { cn } from '@/lib/utils';
 const TYPE_ICON: Record<NotificationType, IconComponent> = { info: Info, success: CheckCircle, warning: Warning, error: WarningCircle };
 const TYPE_TONE: Record<NotificationType, string> = {
   info: 'bg-accent-soft text-accent',
-  success: 'bg-success/15 text-success',
-  warning: 'bg-warning/15 text-warning',
-  error: 'bg-error/15 text-error',
+  success: 'bg-success/15 text-success-text',
+  warning: 'bg-warning/15 text-warning-text',
+  error: 'bg-error/15 text-error-text',
 };
 
 function timeAgo(iso: string, locale: string): string {
