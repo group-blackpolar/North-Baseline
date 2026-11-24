@@ -296,7 +296,7 @@ export function StudioEditor({ onExit }: { onExit: () => void }) {
         onCancel={() => setConfirmExit(false)}
         onConfirm={() => { clearRecovery(storage(), recoveryKey(organizationId, panelId)); setConfirmExit(false); onExit(); }}
       />
-      <DevJsonModal />
+      <DevJsonModal bindingIds={bindings.map((binding) => binding.id)} />
       <span className="sr-only" aria-live="polite">{selectedComponent ? t(componentLabelKey(selectedComponent.type)) : ''}</span>
     </div>
   );

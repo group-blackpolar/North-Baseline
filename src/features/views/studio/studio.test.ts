@@ -297,3 +297,44 @@ test('editing mobile never changes desktop; deriving is explicit, deterministic,
   const tablet = deriveDeviceLayout(doc, 'tablet').sections[0]!.components.map((c) => [c.layout.tablet, c.layout.desktop]);
   for (const [t, d] of tablet) assert.deepEqual(t, d, 'tablet reuses the desktop cells');
 });
+
+// ── T-104: view envelope export / import (dry run) ──
+import { MAX_ENVELOPE_CHARS, buildEnvelope, canonical, parseEnvelope, stripMissingBindings } from './viewEnvelope.ts';
+const sampleDoc = () => {
+  let doc = addSection({ schemaVersion: 1 as const, defaultLocale: 'es', fallbackLocales: [] as string[], sections: [] })!.doc;
+  doc = addComponent(doc, doc.sections[0]!.id, { type: 'heading', props: { text: { es: 'Hola' }, level: 2 } })!.doc;
+  const kpi = addComponent(doc, doc.sections[0]!.id, { type: 'kpi_card', props: {}, bindings: { data: { sourceType: 'dataset', sourceId: 'bind-1', datasetId: 'ds-1' } } as never })!;
+  return kpi.doc;
+};
+test('envelope round trip is semantically identical and imports only as a document (never published)', () => {
+  const doc = sampleDoc();
+  const text = JSON.stringify(buildEnvelope(doc, { name: 'x', source: 'draft' }), null, 2);
+  const result = parseEnvelope(text, { availableBindingIds: ['bind-1'] });
+  assert.ok(result.ok, JSON.stringify(result.issues));
+  assert.equal(canonical(result.document), canonical(doc));
+  assert.deepEqual(result.missingBindings, []);
+  assert.deepEqual(buildEnvelope(doc, { source: 'draft' }).dependencies.bindingIds, ['bind-1']);
+});
+test('import rejects bad input: size, json, format, version, depth, forbidden keys, unknown types, bad cells, unsafe content', () => {
+  const ok = JSON.parse(JSON.stringify(buildEnvelope(sampleDoc(), { source: 'draft' })));
+  const code = (text: string, unsafe?: (v: unknown) => boolean) => parseEnvelope(text, { availableBindingIds: [], isUnsafe: unsafe }).issues[0]?.code;
+  assert.equal(code('x'.repeat(MAX_ENVELOPE_CHARS + 1)), 'TOO_LARGE');
+  assert.equal(code('{nope'), 'INVALID_JSON');
+  assert.equal(code(JSON.stringify({ ...ok, format: 'other' })), 'WRONG_FORMAT');
+  assert.equal(code(JSON.stringify({ ...ok, formatVersion: 99 })), 'UNSUPPORTED_VERSION');
+  assert.equal(code('{"format":"north.view","formatVersion":1,"x":{"__proto__":{"a":1}},"document":{}}'), 'FORBIDDEN_KEY');
+  let deep: unknown = 1; for (let i = 0; i < 60; i++) deep = { a: deep };
+  assert.equal(code(JSON.stringify({ ...ok, extra: deep })), 'TOO_DEEP');
+  const unknown = JSON.parse(JSON.stringify(ok)); unknown.document.sections[0].components[0].type = 'script_runner';
+  assert.equal(code(JSON.stringify(unknown)), 'UNKNOWN_TYPE');
+  const bad = JSON.parse(JSON.stringify(ok)); bad.document.sections[0].components[0].layout.mobile = { x: 9, y: 0, w: 6, h: 1 };
+  assert.equal(code(JSON.stringify(bad)), 'BAD_LAYOUT');
+  assert.equal(code(JSON.stringify(ok), () => true), 'UNSAFE_CONTENT');
+});
+test('missing bindings are reported and can be stripped explicitly', () => {
+  const text = JSON.stringify(buildEnvelope(sampleDoc(), { source: 'draft' }));
+  const result = parseEnvelope(text, { availableBindingIds: [] });
+  assert.deepEqual(result.missingBindings, ['bind-1']);
+  const stripped = stripMissingBindings(result.document!, []);
+  assert.deepEqual(stripped.sections[0]!.components.map((c) => Object.keys(c.bindings ?? {}).length), [0, 0]);
+});

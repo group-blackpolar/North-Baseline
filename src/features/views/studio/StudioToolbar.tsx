@@ -18,6 +18,12 @@ const MODES: Array<{ id: ActiveTabMode; icon: typeof Eye; key: 'st.mode.edit' | 
 ];
 const DEVICE_ICON: Record<Device, typeof Desktop> = { desktop: Desktop, tablet: DeviceTablet, mobile: DeviceMobile };
 
+function JsonButton() {
+  const { t } = useI18n();
+  const { setModal } = useViewsEditor();
+  return <Button size="sm" variant="ghost" title={t('st.toolbar.jsonHint')} onClick={() => setModal({ type: 'dev_json' })}>JSON</Button>;
+}
+
 function GridToggle() {
   const { t } = useI18n();
   const on = useGridGuides();
@@ -109,6 +115,7 @@ export function StudioToolbar({ compact, exiting, issues, onExit, onPublish, onV
 
       <div className="ml-auto flex items-center gap-2">
         <GridToggle />
+        <JsonButton />
         <FullscreenButton />
         <Status tone={stateTone[state]} role="status" aria-live="polite">{t(`st.save.${state}` as 'st.save.saved')}</Status>
         <Button size="sm" variant="ghost" onClick={onValidate} loading={validating} aria-label={t('st.toolbar.check')} title={t('st.toolbar.check')}>
