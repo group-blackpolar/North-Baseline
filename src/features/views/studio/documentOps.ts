@@ -42,7 +42,8 @@ export function findComponent(doc: PanelDocument, componentId: string): { sectio
 }
 
 export function newSection(): Section {
-  return { id: makeId(), order: 0, layout: { variant: 'grid', gap: 'md' }, components: [] };
+  // Fixed 32px rows (desktop): sizes no longer depend on the content of neighbours, so moving or deleting a widget never stretches or shrinks the others.
+  return { id: makeId(), order: 0, layout: { variant: 'grid', gap: 'md', rowHeight: 32 }, components: [] };
 }
 
 export function addSection(doc: PanelDocument, index?: number): { doc: PanelDocument; sectionId: string } | null {

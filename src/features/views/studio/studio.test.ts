@@ -221,3 +221,12 @@ test('templates: generic, schema-shaped, and free of sample data', () => {
   }
   assert.equal(createDocumentFromTemplate('blank', 'Mi vista').sections[0]!.components[0]!.props.text instanceof Object, true);
 });
+
+test('a new section has fixed 32px rows, and adding to a section that no longer exists falls back instead of doing nothing', () => {
+  const base = { schemaVersion: 1 as const, defaultLocale: 'es', fallbackLocales: [] as string[], sections: [] };
+  const first = addSection(base)!;
+  assert.equal(first.doc.sections[0]!.layout.rowHeight, 32);
+  const added = addComponent(first.doc, 'removed-section-id', { type: 'heading', props: {} });
+  assert.ok(added, 'stale section id must not make add a no-op');
+  assert.equal(added!.sectionId, first.sectionId);
+});
