@@ -177,7 +177,7 @@
 
   :focus-visible {
     outline: none;
-    box-shadow: 0 0 0 2px var(--color-background), 0 0 0 4px var(--color-accent-soft);
+    box-shadow: 0 0 0 2px var(--color-background), 0 0 0 4px var(--color-accent);
   }
 
   ::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -459,3 +459,6 @@ a.np-card:active, button.np-card:active, .np-card[role="button"]:active { transf
   --text-3xl: calc(1.875rem * var(--s, 1));
   --text-4xl: calc(2.25rem * var(--s, 1));
 }
+
+/* Keyboard focus must be clearly visible (WCAG 2.4.11 / 1.4.11, 3:1). The many `focus-visible:ring-accent/40` utilities are too faint (40% accent), and Tailwind drops a global override of its ring variable, so an outline in the full accent colour is added. Unlayered and !important so it also beats `outline-none`. */
+:focus-visible { outline: 2px solid var(--color-accent) !important; outline-offset: 2px; }
