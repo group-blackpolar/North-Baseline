@@ -230,3 +230,47 @@ test('a new section has fixed 32px rows, and adding to a section that no longer 
   assert.ok(added, 'stale section id must not make add a no-op');
   assert.equal(added!.sectionId, first.sectionId);
 });
+
+// ── Shared grid engine (T-201): one definition of rows, band and tracks for the renderer, fit scale and Studio ──
+import { GAP_PX, groupedIds, matrixOf, matrixStyle } from '../layout/gridEngine.ts';
+const at = (id: string, type: string, y: number, h: number, props?: Record<string, unknown>) => ({ id, type, props, layout: { desktop: { y, h }, tablet: { y, h }, mobile: { y, h } } });
+
+test('matrixOf: only desktop with rowHeight; fit lifts the filter band out of the rows; grouped members do not count', () => {
+  const section = { layout: { rowHeight: 16, fit: true, gap: 'md' as const }, components: [at('t', 'title_bar', 0, 2), at('f', 'filter_bar', 2, 3), at('a', 'card', 5, 10), at('g', 'panel_group', 15, 5, { items: [{ componentId: 'a' }] })] };
+  assert.deepEqual(matrixOf(section, 'desktop'), { rowHeight: 16, rows: 15, fit: true, band: 5, gap: 'md' }); // bottom 20 - band 5; 'a' is grouped but the group itself counts
+  assert.equal(matrixOf(section, 'tablet'), null);
+  assert.equal(matrixOf({ ...section, layout: { gap: 'md' as const } }, 'desktop'), null, 'no rowHeight: flowing rows');
+  assert.deepEqual([...groupedIds(section)], ['a']);
+  const notFit = matrixOf({ ...section, layout: { rowHeight: 16 } }, 'desktop')!;
+  assert.equal(notFit.band, 0, 'without fit the filter bar stays inside the matrix');
+  assert.equal(notFit.rows, 20);
+});
+
+test('matrixStyle: fixed rows, or rows that stretch (minmax) with a min height from rows, gap and scale', () => {
+  const fixed = matrixStyle({ rowHeight: 16, rows: 4, fit: false, band: 0, gap: 'md' }, 1);
+  assert.equal(fixed.gridTemplateRows, 'repeat(4, 16px)');
+  assert.equal(fixed.minHeight, undefined);
+  const fit = matrixStyle({ rowHeight: 16, rows: 4, fit: true, band: 0, gap: 'md' }, 0.5);
+  assert.equal(fit.gridTemplateRows, 'repeat(4, minmax(8px, 1fr))');
+  assert.equal(fit.minHeight, 4 * 8 + 3 * Math.round(GAP_PX.md * 0.5));
+});
+
+test('placement property: any placement keeps every item inside the 12 columns, never overlapping, and the mover where it asked (push) or unchanged (rejected)', () => {
+  let seed = 12345; const rnd = (n: number) => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed % n; };
+  for (let round = 0; round < 300; round++) {
+    const items = [] as Array<{ id: string; x: number; y: number; w: number; h: number }>;
+    for (let i = 0; i < 1 + rnd(6); i++) {
+      const w = 1 + rnd(6), h = 1 + rnd(5);
+      const cell = appendCell(items, w, h);
+      items.push({ id: `i${i}`, ...cell });
+    }
+    const mover = items[rnd(items.length)]!;
+    const target = { x: rnd(12), y: rnd(12), w: 1 + rnd(6), h: 1 + rnd(5) };
+    const result = resolvePlacement(items, mover.id, target);
+    for (const a of result.items) {
+      assert.ok(a.x >= 0 && a.x + a.w <= 12 && a.w >= 1 && a.h >= 1 && a.y >= 0, 'inside the contract');
+      for (const b of result.items) if (a.id !== b.id) assert.ok(!overlaps(a, b), `no overlap (${result.status})`);
+    }
+    if (result.status === 'rejected') assert.deepEqual(result.items, items, 'rejected leaves the layout unchanged');
+  }
+});

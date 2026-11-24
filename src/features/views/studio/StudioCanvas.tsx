@@ -10,6 +10,7 @@ import { useViewsEditor } from '../ViewsEditorContext';
 import { ComponentPreview } from './ComponentPreview';
 import { addComponent, addSection, duplicateComponent, duplicateSection, findComponent, moveSection, placeNewComponent, placementStatus, removeComponent, removeSection, setComponentCell, setSectionLayout, setSectionName, type Component, type Section } from './documentOps';
 import { cellRect, clampCell, columnAt, growBy, nudge, resizeCell, rowAt, type Cell, type GridMetrics, type ResizeHandle } from './grid';
+import { matrixOf, type MatrixSectionLike } from '../layout/gridEngine';
 import { readMetrics } from './geometry';
 import { GridGuides, useGridGuides } from './gridGuides';
 import { DEVICE_WIDTH, definitionOf, defaultSizes, type Device } from './registry';
@@ -463,7 +464,9 @@ function SectionBlock({ section, index, count, readOnly, device, selected, local
 }) {
   const { t } = useI18n();
   const gridRef = useRef<HTMLDivElement | null>(null);
-  const matrix = Boolean(section.layout.rowHeight) && device === 'desktop';
+  // Same rule as the published page (shared grid engine): a fixed matrix only on desktop and only with `rowHeight`.
+  const matrixDef = matrixOf(section as unknown as MatrixSectionLike, device);
+  const matrix = matrixDef !== null;
   const guides = useGridGuides();
   const [gridEl, setGridEl] = useState<HTMLDivElement | null>(null);
   const setRef = useCallback((element: HTMLDivElement | null) => { gridRef.current = element; setGridEl(element); registerGrid(element); }, [registerGrid]);
@@ -478,7 +481,7 @@ function SectionBlock({ section, index, count, readOnly, device, selected, local
     >
       {!readOnly ? <SectionHeader section={section} index={index} count={count} selected={selected} locale={locale} onOpenLibrary={onOpenLibrary} /> : null}
       <div className={cn('relative', !readOnly && 'pt-6')}>
-        <div ref={setRef} style={matrix ? { gridAutoRows: `${section.layout.rowHeight}px` } : undefined} className={cn('grid grid-cols-12', !matrix && 'auto-rows-[minmax(2rem,auto)]', GAP_CLASS[section.layout.gap], !readOnly && section.components.length === 0 && 'min-h-24')}>
+        <div ref={setRef} style={matrixDef ? { gridAutoRows: `${matrixDef.rowHeight}px` } : undefined} className={cn('grid grid-cols-12', !matrix && 'auto-rows-[minmax(2rem,auto)]', GAP_CLASS[section.layout.gap], !readOnly && section.components.length === 0 && 'min-h-24')}>
           {section.components.map((component) => (
             <CanvasItem
               key={component.id}
