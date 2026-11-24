@@ -274,3 +274,26 @@ test('placement property: any placement keeps every item inside the 12 columns, 
     if (result.status === 'rejected') assert.deepEqual(result.items, items, 'rejected leaves the layout unchanged');
   }
 });
+
+// ── T-203: tablet/mobile layouts are independent and only derived on explicit request ──
+import { deriveChangeCount, deriveDeviceLayout } from './documentOps.ts';
+test('editing mobile never changes desktop; deriving is explicit, deterministic, idempotent and overlap-free', () => {
+  const base = { schemaVersion: 1 as const, defaultLocale: 'es', fallbackLocales: [] as string[], sections: [] };
+  let doc = addSection(base)!.doc; const sectionId = doc.sections[0]!.id;
+  for (const type of ['heading', 'card', 'card', 'list']) doc = addComponent(doc, sectionId, { type, props: {} })!.doc;
+  const desktopBefore = JSON.stringify(doc.sections[0]!.components.map((c) => c.layout.desktop));
+  const first = doc.sections[0]!.components[1]!;
+  const moved = setComponentCell(doc, first.id, 'mobile', { x: 0, y: 40, w: 12, h: 3 });
+  assert.equal(JSON.stringify(moved.sections[0]!.components.map((c) => c.layout.desktop)), desktopBefore, 'desktop untouched by a mobile edit');
+  assert.equal(deriveDeviceLayout(doc, 'desktop'), doc, 'desktop is never derived');
+  const derived = deriveDeviceLayout(moved, 'mobile');
+  const cells = derived.sections[0]!.components.map((c) => c.layout.mobile);
+  for (const a of cells) { assert.equal(a.x, 0); assert.equal(a.w, 12); }
+  for (let i = 0; i < cells.length; i++) for (let j = i + 1; j < cells.length; j++) assert.ok(!overlaps(cells[i]!, cells[j]!), 'stacked, no overlap');
+  assert.equal(JSON.stringify(derived.sections[0]!.components.map((c) => c.layout.desktop)), desktopBefore, 'desktop untouched by derive');
+  assert.deepEqual(deriveDeviceLayout(derived, 'mobile'), derived, 'idempotent');
+  assert.ok(deriveChangeCount(moved, 'mobile') >= 1);
+  assert.equal(deriveChangeCount(derived, 'mobile'), 0);
+  const tablet = deriveDeviceLayout(doc, 'tablet').sections[0]!.components.map((c) => [c.layout.tablet, c.layout.desktop]);
+  for (const [t, d] of tablet) assert.deepEqual(t, d, 'tablet reuses the desktop cells');
+});

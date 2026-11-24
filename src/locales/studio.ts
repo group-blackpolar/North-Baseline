@@ -23,6 +23,7 @@ export const studioEs = {
   'st.status.draft': 'Borrador', 'st.status.published': 'Publicada', 'st.status.archived': 'Archivada',
   'st.save.saved': 'Guardado', 'st.save.saving': 'Guardando…', 'st.save.unsaved': 'Cambios sin guardar', 'st.save.failed': 'No se pudo guardar',
   'st.save.conflict': 'Conflicto de versión', 'st.save.unsafe': 'Contenido no permitido', 'st.save.idle': 'Sin cambios',
+  'st.derive.banner': 'Estás editando el diseño de {device}: es independiente del de escritorio (editarlo no cambia escritorio).', 'st.derive.action': 'Derivar desde escritorio', 'st.derive.title': 'Derivar desde escritorio', 'st.derive.body': 'Se reemplazará el diseño de {device} de {n} componente(s) a partir del de escritorio. Se puede deshacer.', 'st.derive.confirm': 'Derivar',
   'st.device.desktop': 'Escritorio', 'st.device.tablet': 'Tablet', 'st.device.mobile': 'Móvil',
   // library
   'st.library.title': 'Componentes', 'st.library.search': 'Buscar componentes…', 'st.library.noResults': 'Ningún componente coincide.',
@@ -142,6 +143,7 @@ export const studioEn: StudioDictionary = {
   'st.status.draft': 'Draft', 'st.status.published': 'Published', 'st.status.archived': 'Archived',
   'st.save.saved': 'Saved', 'st.save.saving': 'Saving…', 'st.save.unsaved': 'Unsaved changes', 'st.save.failed': 'Save failed',
   'st.save.conflict': 'Version conflict', 'st.save.unsafe': 'Disallowed content', 'st.save.idle': 'No changes',
+  'st.derive.banner': 'You are editing the {device} layout: it is independent from desktop (editing it does not change desktop).', 'st.derive.action': 'Derive from desktop', 'st.derive.title': 'Derive from desktop', 'st.derive.body': 'The {device} layout of {n} component(s) will be replaced from the desktop one. You can undo it.', 'st.derive.confirm': 'Derive',
   'st.device.desktop': 'Desktop', 'st.device.tablet': 'Tablet', 'st.device.mobile': 'Mobile',
   'st.library.title': 'Components', 'st.library.search': 'Search components…', 'st.library.noResults': 'No component matches.',
   'st.library.help': 'Drag onto the canvas, or press Enter to add to the selected section.',

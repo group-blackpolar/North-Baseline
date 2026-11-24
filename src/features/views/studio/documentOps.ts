@@ -169,6 +169,40 @@ export function placeNewComponent(doc: PanelDocument, componentId: string, devic
   }));
 }
 
+/**
+ * Layout of `device` derived from the desktop one. Only ever runs on an explicit user action (existing layouts are never re-derived
+ * automatically). Tablet reuses the desktop cells (same 12-column contract). Mobile stacks the components in reading order, one per row, full width.
+ */
+export function deriveDeviceLayout(doc: PanelDocument, device: Device): PanelDocument {
+  if (device === 'desktop') return doc;
+  return {
+    ...doc,
+    sections: doc.sections.map((section) => {
+      const stacked = new Map<string, Cell>();
+      if (device === 'mobile') {
+        let y = 0;
+        for (const component of readingOrder(section.components, (item) => item.layout.desktop)) {
+          const h = component.layout.desktop.h;
+          stacked.set(component.id, { x: 0, y, w: 12, h });
+          y += h;
+        }
+      }
+      return { ...section, components: section.components.map((component) => ({ ...component, layout: { ...component.layout, [device]: { ...(device === 'mobile' ? stacked.get(component.id)! : component.layout.desktop) } } })) };
+    }),
+  };
+}
+
+/** How many components would move or resize if `deriveDeviceLayout` ran (for the confirmation). */
+export function deriveChangeCount(doc: PanelDocument, device: Device): number {
+  const next = deriveDeviceLayout(doc, device);
+  let count = 0;
+  doc.sections.forEach((section, index) => section.components.forEach((component, i) => {
+    const a = component.layout[device]; const b = next.sections[index]!.components[i]!.layout[device];
+    if (a.x !== b.x || a.y !== b.y || a.w !== b.w || a.h !== b.h) count += 1;
+  }));
+  return count;
+}
+
 export function removeComponent(doc: PanelDocument, componentId: string): PanelDocument {
   const found = findComponent(doc, componentId);
   if (!found) return doc;
