@@ -1,6 +1,7 @@
 import { ArrowCounterClockwise, ArrowClockwise, ArrowLeft, ArrowUpRight, Check, CircleNotch, ClockCounterClockwise, DeviceMobile, DeviceTablet, Desktop, Eye, FloppyDisk, Gear, PencilSimple, SidebarSimple, Stack, WarningCircle } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
-import { ArrowsIn, ArrowsOut } from '@phosphor-icons/react';
+import { ArrowsIn, ArrowsOut, GridFour } from '@phosphor-icons/react';
+import { setGridGuides, useGridGuides } from './gridGuides';
 import { Button } from '@/components/ui/button';
 import { IconButton } from '@/components/ui/icon-button';
 import { Status } from '@/components/ui/status';
@@ -16,6 +17,12 @@ const MODES: Array<{ id: ActiveTabMode; icon: typeof Eye; key: 'st.mode.edit' | 
   { id: 'revisions', icon: ClockCounterClockwise, key: 'st.mode.versions' },
 ];
 const DEVICE_ICON: Record<Device, typeof Desktop> = { desktop: Desktop, tablet: DeviceTablet, mobile: DeviceMobile };
+
+function GridToggle() {
+  const { t } = useI18n();
+  const on = useGridGuides();
+  return <IconButton label={t('st.toolbar.grid')} icon={<GridFour />} aria-pressed={on} onClick={() => setGridGuides(!on)} className={on ? 'text-accent' : undefined} />;
+}
 
 /** Real Fullscreen API, only from a user gesture; hidden where the browser does not offer it (the editor already fills its tab). */
 function FullscreenButton() {
@@ -101,6 +108,7 @@ export function StudioToolbar({ compact, exiting, issues, onExit, onPublish, onV
       ) : null}
 
       <div className="ml-auto flex items-center gap-2">
+        <GridToggle />
         <FullscreenButton />
         <Status tone={stateTone[state]} role="status" aria-live="polite">{t(`st.save.${state}` as 'st.save.saved')}</Status>
         <Button size="sm" variant="ghost" onClick={onValidate} loading={validating} aria-label={t('st.toolbar.check')} title={t('st.toolbar.check')}>

@@ -104,7 +104,8 @@ export interface NewComponentInput { type: string; props: Record<string, unknown
 /** Add at the bottom of a section (or of the first/new one) at the registry's default size for every breakpoint. */
 export function addComponent(doc: PanelDocument, sectionId: string | null, input: NewComponentInput): { doc: PanelDocument; sectionId: string; componentId: string } | null {
   let working = doc;
-  let targetId = sectionId ?? doc.sections[0]?.id ?? null;
+  // A stale id (the selected section was just removed) must not turn "add" into a silent no-op: fall back to the first section.
+  let targetId = (sectionId && doc.sections.some((item) => item.id === sectionId) ? sectionId : null) ?? doc.sections[0]?.id ?? null;
   if (!targetId) {
     const created = addSection(doc);
     if (!created) return null;
@@ -148,6 +149,23 @@ export function duplicateComponent(doc: PanelDocument, componentId: string): { d
     }) };
   }
   return { doc: mapSection(doc, found.section.id, () => normalizeOrder(section)), componentId: copy.id };
+}
+
+/**
+ * A just-added component dropped on `cell` (desktop/tablet/mobile = the active `device` only). Unlike a move, a new item never
+ * gets "rejected": whatever is in the way is pushed down, because adding is allowed to make the page longer.
+ */
+export function placeNewComponent(doc: PanelDocument, componentId: string, device: Device, cell: Cell): PanelDocument {
+  const found = findComponent(doc, componentId);
+  if (!found) return doc;
+  const placed = placeItem(positions(found.section, device), componentId, cell);
+  return mapSection(doc, found.section.id, (section) => normalizeOrder({
+    ...section,
+    components: section.components.map((component) => {
+      const next = placed.find((item) => item.id === component.id);
+      return next ? { ...component, layout: { ...component.layout, [device]: { x: next.x, y: next.y, w: next.w, h: next.h } } } : component;
+    }),
+  }));
 }
 
 export function removeComponent(doc: PanelDocument, componentId: string): PanelDocument {

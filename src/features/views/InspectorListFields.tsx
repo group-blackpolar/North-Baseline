@@ -24,12 +24,13 @@ export function ListFields({
       <textarea
         defaultValue={initial}
         rows={4}
-        onBlur={(e) => {
+        onChange={(e) => {
+          // Committed on every keystroke so the canvas follows the typing (undo coalesces by key); ids are kept by position.
           const next = e.target.value
             .split('\n')
             .map((line) => line.trim())
             .filter(Boolean)
-            .map((line) => ({ id: newId(), text: { [locale]: line } }));
+            .map((line, index) => ({ id: items[index]?.id ?? newId(), text: { [locale]: line } }));
           updateComponentProps(sectionId, component.id, { items: next });
         }}
         className="mt-1 w-full rounded-md border border-border bg-background p-2 text-sm"
