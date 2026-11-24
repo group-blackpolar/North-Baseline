@@ -7,5 +7,6 @@ const px = (value: string) => { const parsed = parseFloat(value); return Number.
 export function readMetrics(grid: HTMLElement): GridMetrics {
   const style = getComputedStyle(grid);
   const tracks = style.gridTemplateRows === 'none' ? [] : style.gridTemplateRows.split(' ').map(px).filter((value) => value > 0);
-  return { width: grid.clientWidth, gap: px(style.rowGap), tracks };
+  // getBoundingClientRect keeps the fractional width (clientWidth rounds), so the ghost matches the real cell to the sub-pixel.
+  return { width: grid.getBoundingClientRect().width, gap: px(style.rowGap), tracks };
 }
