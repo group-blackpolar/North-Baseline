@@ -77,8 +77,8 @@ export function TabsProvider({ children, persistKey }: { children: ReactNode; pe
 
   const openNewTab = useCallback(() => {
     setState((prev) => {
-      const current = prev.tabs.find((t) => t.id === prev.activeId) ?? prev.tabs[0];
-      const newTab: Tab = { id: uuid(), route: { categoryId: current?.route.categoryId ?? 'home', subcategoryId: null } };
+      // No category yet: CatalogSync opens the first entry (Inicio) in it, the same way it opens a fresh session.
+      const newTab: Tab = { id: uuid(), route: { categoryId: '', subcategoryId: null } };
       return { tabs: [...prev.tabs, newTab], activeId: newTab.id };
     });
   }, []);

@@ -1,3 +1,4 @@
+import { retryBusy } from '@/lib/retryBusy';
 import { apiRequest } from '@/lib/api';
 import type { DatasetQueryFilter } from '@/features/analytics/datasetQuery';
 
@@ -19,8 +20,8 @@ export function queryPanelFacet(
   signal?: AbortSignal,
 ): Promise<FacetResult> {
   const path = [organizationId, panelId, bindingId].map(encodeURIComponent);
-  return apiRequest<FacetResult>(
+  return retryBusy(() => apiRequest<FacetResult>(
     `/v1/organizations/${path[0]}/panels/${path[1]}/analytics-bindings/${path[2]}/facets`,
     { method: 'POST', body: JSON.stringify({ limit: 50, ...input }), signal },
-  );
+  ), signal);
 }
