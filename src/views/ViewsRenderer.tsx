@@ -586,6 +586,7 @@ export function ViewRenderer({ user, tab }: { user: SessionUser; tab: Tab | null
   const { activeOrganization } = useOrganization();
   // Keep the shell stable while the catalog resolves: only this region shows a quiet skeleton.
   if (!tab && catalogLoading) return <div className="w-full space-y-3 p-4 lg:p-5" aria-busy="true"><Skeleton className="h-6 w-48" /><Skeleton className="h-40 w-full rounded-xl" /></div>;
+  if (tab && !tab.route.categoryId) return <Skeleton className="m-4 h-40 rounded-xl" />;
   if (!tab) return <div className="flex flex-1 items-center justify-center text-sm text-text-muted">{t('panel.selectCategory')}</div>;
   const category = getCategory(tab.route.categoryId);
   const subcategory = getSubcategory(tab.route.categoryId, tab.route.subcategoryId);
@@ -601,5 +602,5 @@ export function ViewRenderer({ user, tab }: { user: SessionUser; tab: Tab | null
   if (activeOrganization && activeOrganization.id !== PERSONAL_ORG_ID && category?.slug === 'home' && !tab.publishedPanel?.document) return <OrganizationHome user={user} />;
   if (tab.publishedPanel) return <PanelNavigationBridge><PublishedPanel key={tab.publishedPanel.id} title={tab.publishedPanel.title} document={tab.publishedPanel.document} locales={tab.publishedPanel.localeOrder} organizationId={activeOrganization?.id} panelId={tab.publishedPanel.id} /></PanelNavigationBridge>;
   if (PERSONAL_CATEGORIES.has(tab.route.categoryId)) return <Suspense fallback={<Skeleton className="m-4 h-40 rounded-xl" />}><PersonalView route={tab.route} user={user} /></Suspense>;
-  return <div className="p-6"><EmptyState icon={Barricade} title={t('panel.underConstruction')} body={t('panel.underConstructionBody', { name: tab.route.categoryId })} className="max-w-md" /></div>;
+  return <div className="p-6"><EmptyState icon={Barricade} title={t('panel.underConstruction')} body={t('panel.underConstructionBody', { name: category?.name ?? '' })} className="max-w-md" /></div>;
 }

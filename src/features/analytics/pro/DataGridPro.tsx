@@ -196,7 +196,7 @@ export function DataGridPro({ componentId, panelKey, props, bindings, locales }:
 
   return (
     <div className="flex h-full min-h-0 flex-col" data-grid>
-      <div className={cn('flex flex-wrap items-center gap-2', dense ? 'mb-1' : 'mb-2')}>
+      <div className={cn('flex flex-wrap items-center gap-2', dense ? 'mb-1 pr-6' : 'mb-2 pr-8')}>
         <h3 className="mr-auto min-w-0 truncate font-display text-[length:calc(0.95rem*var(--s,1))] font-semibold text-text">
           {title}{data.response && total > 0 ? <span className="ml-1.5 text-xs font-normal text-text-muted">({numberFormat.format(Math.min(total, (page - 1) * pageSize + 1))} - {numberFormat.format(Math.min(total, page * pageSize))})</span> : null}
         </h3>

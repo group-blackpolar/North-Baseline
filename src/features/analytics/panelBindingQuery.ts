@@ -1,3 +1,4 @@
+import { retryBusy } from '@/lib/retryBusy';
 import { apiRequest } from '@/lib/api';
 import type { DatasetQueryFilter, DatasetQueryResponse } from './datasetQuery';
 
@@ -44,10 +45,10 @@ export function queryPanelAnalyticsBinding(
   signal?: AbortSignal,
   options: BindingRuntimeOptions = {},
 ): Promise<PanelBindingQueryResult> {
-  return apiRequest<PanelBindingQueryResult>(
+  return retryBusy(() => apiRequest<PanelBindingQueryResult>(
     `/v1/organizations/${pathSegment(organizationId)}/panels/${pathSegment(panelId)}/analytics-bindings/${pathSegment(bindingId)}/results`,
     { method: 'POST', body: JSON.stringify({ filters, ...options }), signal },
-  );
+  ), signal);
 }
 
 export const EXPORT_MIN_ROWS = 100;
