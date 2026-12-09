@@ -36,6 +36,7 @@ import { PanelGroup } from '@/features/analytics/pro/PanelGroup';
 import { DefinitionListBlock, HeroBlock, LinkCardsBlock, TitleBarBlock, OrgBrand, PanelNavigationContext, usePanelNavigation } from '@/features/analytics/pro/InfoBlocks';
 import { navigateToPublishedTarget } from '@/lib/publishedNavigation';
 import { useTabs } from '@/context/TabsContext';
+import { groupedIds, matrixOf as matrixOfSection, matrixStyle, type MatrixSectionLike } from '@/features/views/layout/gridEngine';
 import { fitContentHeight, reportMode, reportScale, useReportSize, type ReportMode, type ScaleSection } from './reportScale';
 
 // Administration is the largest authenticated surface and most sessions never open it: load it on demand.
@@ -470,19 +471,8 @@ export function PublishedPanel({ title, document, locales, organizationId, panel
   const sections = document.sections.slice().sort((a, b) => a.order - b.order);
   // A section with `rowHeight` is a fixed matrix on desktop/tablet: every row is that tall, components fill their cells and
   // scroll inside them. With `fit` (desktop) the rows stretch to the viewport but never shrink below `rowHeight`.
-  const GAP_PX = { none: 0, sm: 8, md: 16, lg: 24 } as const;
-  const groupedIds = (section: (typeof sections)[number]) => new Set(section.components.flatMap((component) => component.type === 'panel_group' && Array.isArray(component.props.items) ? (component.props.items as Array<{ componentId?: unknown }>).flatMap((item) => (typeof item.componentId === 'string' ? [item.componentId] : [])) : []));
-  const matrixOf = (section: (typeof sections)[number]) => {
-    const rowHeight = breakpoint === 'desktop' ? section.layout.rowHeight : undefined;
-    if (!rowHeight) return null;
-    const grouped = groupedIds(section);
-    const bottom = (component: (typeof section.components)[number]) => component.layout[breakpoint].y + component.layout[breakpoint].h;
-    const fit = section.layout.fit === true;
-    // With `fit`, the filter bar leaves the matrix and takes the height ITS CONTENT needs (one or two lines), so the body rows get the rest.
-    const band = fit ? Math.max(0, ...section.components.filter((component) => component.type === 'filter_bar').map(bottom)) : 0;
-    const rows = Math.max(1, Math.max(...section.components.filter((component) => !grouped.has(component.id) && component.type !== 'filter_bar').map(bottom), 0) - band);
-    return { rowHeight, rows, fit, band };
-  };
+  // Rows, filter band and tracks come from the shared grid engine (same maths as the Studio canvas).
+  const matrixOf = (section: (typeof sections)[number]) => matrixOfSection(section as unknown as MatrixSectionLike, breakpoint);
   const filterTitle = localized(sections.flatMap((section) => section.components).find((component) => component.type === 'filter_bar')?.props.title, locales) || undefined;
   const hasFilterSlot = sections.some((section) => section.components.some((component) => component.type === 'filter_bar'));
   const filterBar = <FilterBar controls={controls} selections={selections} onChange={updateSelections} loadFacet={canFacet ? loadFacet : undefined} facetContext={facetContext} title={filterTitle} hiddenKeys={hiddenFields} compact={sections.some((section) => matrixOf(section) !== null)} />;
@@ -496,7 +486,7 @@ export function PublishedPanel({ title, document, locales, organizationId, panel
     const matrix = matrixOf(section);
     const ordered = section.components.slice().sort((a, b) => a.order - b.order);
     const byId = new Map(ordered.map((component) => [component.id, component]));
-    const grouped = groupedIds(section);
+    const grouped = groupedIds(section as unknown as MatrixSectionLike);
     const lifted = Boolean(matrix?.fit && matrix.band > 0);
     // A title bar placed above the filter bar belongs to the lifted band: it is drawn right above the filters, outside the fixed matrix.
     const filterTop = Math.min(...ordered.filter((component) => component.type === 'filter_bar').map((component) => component.layout[breakpoint].y), Infinity);
@@ -515,10 +505,7 @@ export function PublishedPanel({ title, document, locales, organizationId, panel
             ? <Suspense fallback={<Skeleton className="h-40 w-full rounded-xl" />}><EvaluationsWorkspaceHost organizationId={organizationId} props={component.props} /></Suspense>
             : SafeComponent({ type: component.type, props: component.props, locales });
     };
-    const style = matrix ? {
-      gridTemplateRows: `repeat(${matrix.rows}, ${matrix.fit ? `minmax(${Math.round(matrix.rowHeight * scale)}px, 1fr)` : `${Math.round(matrix.rowHeight * scale)}px`})`,
-      ...(matrix.fit ? { minHeight: matrix.rows * Math.round(matrix.rowHeight * scale) + (matrix.rows - 1) * Math.round(GAP_PX[section.layout.gap] * scale) } : {}),
-    } : undefined;
+    const style = matrix ? matrixStyle(matrix, scale) : undefined;
     return <Fragment key={section.id}>
       {lifted && bandBars.length ? <div className="shrink-0 space-y-2">{bandBars.map((component) => <div key={component.id}>{SafeComponent({ type: component.type, props: component.props, locales })}</div>)}</div> : null}
       {lifted && !presenting ? <div className="shrink-0">{filterBar}</div> : null}

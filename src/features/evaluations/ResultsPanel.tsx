@@ -35,7 +35,7 @@ export function ResultsPanel({ organizationId, kind }: { organizationId: string;
         <>
           <label className="flex flex-wrap items-center gap-2 text-sm"><span className="ui-label">{t('ev.results.evaluation')}</span><select className={field} value={evaluationId} onChange={(event) => setSelected(event.target.value)}>{list.map((row) => <option key={row.id} value={row.id}>{row.title}</option>)}</select></label>
           <div role="tablist" aria-label={t('ev.results.title')} className="flex gap-1 border-b border-border">{(['attempts', 'stats'] as const).map((id) => <button key={id} type="button" role="tab" aria-selected={mode === id} onClick={() => setMode(id)} className={cn('border-b-2 px-3 py-2 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-accent/40', mode === id ? 'border-accent text-text' : 'border-transparent text-text-secondary hover:text-text')}>{t(id === 'attempts' ? 'ev.results.tabAttempts' : 'ev.results.tabStats')}</button>)}</div>
-          {error ? <p role="alert" className="text-sm text-error">{error}</p> : null}
+          {error ? <p role="alert" className="text-sm text-error-text">{error}</p> : null}
           {mode === 'stats' ? <StatsView organizationId={organizationId} evaluationId={evaluationId} /> : attempts.status === 'loading' ? <Skeleton className="h-24 w-full rounded-xl" /> : (attempts.data ?? []).length === 0 ? <p className="text-sm text-text-muted">{t('ev.results.noAttempts')}</p> : (
             <div className="max-w-full overflow-x-auto rounded-xl border border-border">
               <table className="w-full min-w-[34rem] border-collapse text-left text-sm">

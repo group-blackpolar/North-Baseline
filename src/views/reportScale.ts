@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { GAP_PX, matrixOf, type MatrixSectionLike } from '../features/views/layout/gridEngine.ts';
 
 /**
  * Report sizing. One scale factor (--s) is derived from the MEASURED size of the report, never from the window, and drives
@@ -11,7 +12,6 @@ import { useEffect, useState } from 'react';
 export const REPORT_BASE = { width: 1500, height: 1100 } as const;
 /** Page chrome above the matrix of a fit report (title bar, filter band, padding) at scale 1. */
 export const FIT_CHROME = 150;
-const GAP_PX = { none: 0, sm: 8, md: 16, lg: 24 } as const;
 export const SCALE_FIT_MIN = 0.6;
 export const SCALE_READ_MIN = 0.8;
 export const PHONE_MAX = 600;
@@ -36,13 +36,10 @@ export type ScaleSection = { layout: { rowHeight?: number; fit?: boolean; gap?: 
 export function fitContentHeight(sections: ReadonlyArray<ScaleSection>): number | null {
   let tallest: number | null = null;
   for (const section of sections) {
-    const rowHeight = section.layout.rowHeight;
-    if (!rowHeight || section.layout.fit !== true) continue;
-    const grouped = new Set(section.components.flatMap((component) => (component.type === 'panel_group' && Array.isArray(component.props?.items) ? (component.props!.items as Array<{ componentId?: unknown }>).flatMap((item) => (typeof item.componentId === 'string' ? [item.componentId] : [])) : [])));
-    const bottom = (component: Placed) => component.layout.desktop.y + component.layout.desktop.h;
-    const band = Math.max(0, ...section.components.filter((component) => component.type === 'filter_bar').map(bottom));
-    const rows = Math.max(1, Math.max(0, ...section.components.filter((component) => !grouped.has(component.id) && component.type !== 'filter_bar').map(bottom)) - band);
-    const need = rows * rowHeight + (rows - 1) * GAP_PX[section.layout.gap ?? 'md'] + FIT_CHROME;
+    // Same rows/band definition the renderer and the Studio use (shared grid engine).
+    const matrix = matrixOf(section as unknown as MatrixSectionLike, 'desktop');
+    if (!matrix || !matrix.fit) continue;
+    const need = matrix.rows * matrix.rowHeight + (matrix.rows - 1) * GAP_PX[matrix.gap] + FIT_CHROME;
     tallest = Math.max(tallest ?? 0, need);
   }
   return tallest;

@@ -121,7 +121,7 @@ function Body({ immersive, onClose, ...props }: Omit<NorthMediaPickerProps, 'ope
       onChange={(event) => { void receive([...(event.target.files ?? [])]); event.target.value = ''; }}
     />
   );
-  const errorLine = error && <p role="alert" className="text-sm text-error">{error}</p>;
+  const errorLine = error && <p role="alert" className="text-sm text-error-text">{error}</p>;
   const confirmSelection = multiple && selection.length > 0 && (
     <Button variant="accent" loading={busy} onClick={() => void finish(selection)}>{t('media.confirm')} ({selection.length})</Button>
   );

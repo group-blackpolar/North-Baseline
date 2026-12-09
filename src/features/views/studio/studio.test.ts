@@ -221,3 +221,160 @@ test('templates: generic, schema-shaped, and free of sample data', () => {
   }
   assert.equal(createDocumentFromTemplate('blank', 'Mi vista').sections[0]!.components[0]!.props.text instanceof Object, true);
 });
+
+test('a new section has fixed 32px rows, and adding to a section that no longer exists falls back instead of doing nothing', () => {
+  const base = { schemaVersion: 1 as const, defaultLocale: 'es', fallbackLocales: [] as string[], sections: [] };
+  const first = addSection(base)!;
+  assert.equal(first.doc.sections[0]!.layout.rowHeight, 32);
+  const added = addComponent(first.doc, 'removed-section-id', { type: 'heading', props: {} });
+  assert.ok(added, 'stale section id must not make add a no-op');
+  assert.equal(added!.sectionId, first.sectionId);
+});
+
+// ── Shared grid engine (T-201): one definition of rows, band and tracks for the renderer, fit scale and Studio ──
+import { GAP_PX, groupedIds, matrixOf, matrixStyle } from '../layout/gridEngine.ts';
+const at = (id: string, type: string, y: number, h: number, props?: Record<string, unknown>) => ({ id, type, props, layout: { desktop: { y, h }, tablet: { y, h }, mobile: { y, h } } });
+
+test('matrixOf: only desktop with rowHeight; fit lifts the filter band out of the rows; grouped members do not count', () => {
+  const section = { layout: { rowHeight: 16, fit: true, gap: 'md' as const }, components: [at('t', 'title_bar', 0, 2), at('f', 'filter_bar', 2, 3), at('a', 'card', 5, 10), at('g', 'panel_group', 15, 5, { items: [{ componentId: 'a' }] })] };
+  assert.deepEqual(matrixOf(section, 'desktop'), { rowHeight: 16, rows: 15, fit: true, band: 5, gap: 'md' }); // bottom 20 - band 5; 'a' is grouped but the group itself counts
+  assert.equal(matrixOf(section, 'tablet'), null);
+  assert.equal(matrixOf({ ...section, layout: { gap: 'md' as const } }, 'desktop'), null, 'no rowHeight: flowing rows');
+  assert.deepEqual([...groupedIds(section)], ['a']);
+  const notFit = matrixOf({ ...section, layout: { rowHeight: 16 } }, 'desktop')!;
+  assert.equal(notFit.band, 0, 'without fit the filter bar stays inside the matrix');
+  assert.equal(notFit.rows, 20);
+});
+
+test('matrixStyle: fixed rows, or rows that stretch (minmax) with a min height from rows, gap and scale', () => {
+  const fixed = matrixStyle({ rowHeight: 16, rows: 4, fit: false, band: 0, gap: 'md' }, 1);
+  assert.equal(fixed.gridTemplateRows, 'repeat(4, 16px)');
+  assert.equal(fixed.minHeight, undefined);
+  const fit = matrixStyle({ rowHeight: 16, rows: 4, fit: true, band: 0, gap: 'md' }, 0.5);
+  assert.equal(fit.gridTemplateRows, 'repeat(4, minmax(8px, 1fr))');
+  assert.equal(fit.minHeight, 4 * 8 + 3 * Math.round(GAP_PX.md * 0.5));
+});
+
+test('placement property: any placement keeps every item inside the 12 columns, never overlapping, and the mover where it asked (push) or unchanged (rejected)', () => {
+  let seed = 12345; const rnd = (n: number) => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed % n; };
+  for (let round = 0; round < 300; round++) {
+    const items = [] as Array<{ id: string; x: number; y: number; w: number; h: number }>;
+    for (let i = 0; i < 1 + rnd(6); i++) {
+      const w = 1 + rnd(6), h = 1 + rnd(5);
+      const cell = appendCell(items, w, h);
+      items.push({ id: `i${i}`, ...cell });
+    }
+    const mover = items[rnd(items.length)]!;
+    const target = { x: rnd(12), y: rnd(12), w: 1 + rnd(6), h: 1 + rnd(5) };
+    const result = resolvePlacement(items, mover.id, target);
+    for (const a of result.items) {
+      assert.ok(a.x >= 0 && a.x + a.w <= 12 && a.w >= 1 && a.h >= 1 && a.y >= 0, 'inside the contract');
+      for (const b of result.items) if (a.id !== b.id) assert.ok(!overlaps(a, b), `no overlap (${result.status})`);
+    }
+    if (result.status === 'rejected') assert.deepEqual(result.items, items, 'rejected leaves the layout unchanged');
+  }
+});
+
+// ── T-203: tablet/mobile layouts are independent and only derived on explicit request ──
+import { deriveChangeCount, deriveDeviceLayout } from './documentOps.ts';
+test('editing mobile never changes desktop; deriving is explicit, deterministic, idempotent and overlap-free', () => {
+  const base = { schemaVersion: 1 as const, defaultLocale: 'es', fallbackLocales: [] as string[], sections: [] };
+  let doc = addSection(base)!.doc; const sectionId = doc.sections[0]!.id;
+  for (const type of ['heading', 'card', 'card', 'list']) doc = addComponent(doc, sectionId, { type, props: {} })!.doc;
+  const desktopBefore = JSON.stringify(doc.sections[0]!.components.map((c) => c.layout.desktop));
+  const first = doc.sections[0]!.components[1]!;
+  const moved = setComponentCell(doc, first.id, 'mobile', { x: 0, y: 40, w: 12, h: 3 });
+  assert.equal(JSON.stringify(moved.sections[0]!.components.map((c) => c.layout.desktop)), desktopBefore, 'desktop untouched by a mobile edit');
+  assert.equal(deriveDeviceLayout(doc, 'desktop'), doc, 'desktop is never derived');
+  const derived = deriveDeviceLayout(moved, 'mobile');
+  const cells = derived.sections[0]!.components.map((c) => c.layout.mobile);
+  for (const a of cells) { assert.equal(a.x, 0); assert.equal(a.w, 12); }
+  for (let i = 0; i < cells.length; i++) for (let j = i + 1; j < cells.length; j++) assert.ok(!overlaps(cells[i]!, cells[j]!), 'stacked, no overlap');
+  assert.equal(JSON.stringify(derived.sections[0]!.components.map((c) => c.layout.desktop)), desktopBefore, 'desktop untouched by derive');
+  assert.deepEqual(deriveDeviceLayout(derived, 'mobile'), derived, 'idempotent');
+  assert.ok(deriveChangeCount(moved, 'mobile') >= 1);
+  assert.equal(deriveChangeCount(derived, 'mobile'), 0);
+  const tablet = deriveDeviceLayout(doc, 'tablet').sections[0]!.components.map((c) => [c.layout.tablet, c.layout.desktop]);
+  for (const [t, d] of tablet) assert.deepEqual(t, d, 'tablet reuses the desktop cells');
+});
+
+// ── T-104: view envelope export / import (dry run) ──
+import { MAX_ENVELOPE_CHARS, buildEnvelope, canonical, parseEnvelope, stripMissingBindings } from './viewEnvelope.ts';
+const sampleDoc = () => {
+  let doc = addSection({ schemaVersion: 1 as const, defaultLocale: 'es', fallbackLocales: [] as string[], sections: [] })!.doc;
+  doc = addComponent(doc, doc.sections[0]!.id, { type: 'heading', props: { text: { es: 'Hola' }, level: 2 } })!.doc;
+  const kpi = addComponent(doc, doc.sections[0]!.id, { type: 'kpi_card', props: {}, bindings: { data: { sourceType: 'dataset', sourceId: 'bind-1', datasetId: 'ds-1' } } as never })!;
+  return kpi.doc;
+};
+test('envelope round trip is semantically identical and imports only as a document (never published)', () => {
+  const doc = sampleDoc();
+  const text = JSON.stringify(buildEnvelope(doc, { name: 'x', source: 'draft' }), null, 2);
+  const result = parseEnvelope(text, { availableBindingIds: ['bind-1'] });
+  assert.ok(result.ok, JSON.stringify(result.issues));
+  assert.equal(canonical(result.document), canonical(doc));
+  assert.deepEqual(result.missingBindings, []);
+  assert.deepEqual(buildEnvelope(doc, { source: 'draft' }).dependencies.bindingIds, ['bind-1']);
+});
+test('import rejects bad input: size, json, format, version, depth, forbidden keys, unknown types, bad cells, unsafe content', () => {
+  const ok = JSON.parse(JSON.stringify(buildEnvelope(sampleDoc(), { source: 'draft' })));
+  const code = (text: string, unsafe?: (v: unknown) => boolean) => parseEnvelope(text, { availableBindingIds: [], isUnsafe: unsafe }).issues[0]?.code;
+  assert.equal(code('x'.repeat(MAX_ENVELOPE_CHARS + 1)), 'TOO_LARGE');
+  assert.equal(code('{nope'), 'INVALID_JSON');
+  assert.equal(code(JSON.stringify({ ...ok, format: 'other' })), 'WRONG_FORMAT');
+  assert.equal(code(JSON.stringify({ ...ok, formatVersion: 99 })), 'UNSUPPORTED_VERSION');
+  assert.equal(code('{"format":"north.view","formatVersion":1,"x":{"__proto__":{"a":1}},"document":{}}'), 'FORBIDDEN_KEY');
+  let deep: unknown = 1; for (let i = 0; i < 60; i++) deep = { a: deep };
+  assert.equal(code(JSON.stringify({ ...ok, extra: deep })), 'TOO_DEEP');
+  const unknown = JSON.parse(JSON.stringify(ok)); unknown.document.sections[0].components[0].type = 'script_runner';
+  assert.equal(code(JSON.stringify(unknown)), 'UNKNOWN_TYPE');
+  const bad = JSON.parse(JSON.stringify(ok)); bad.document.sections[0].components[0].layout.mobile = { x: 9, y: 0, w: 6, h: 1 };
+  assert.equal(code(JSON.stringify(bad)), 'BAD_LAYOUT');
+  assert.equal(code(JSON.stringify(ok), () => true), 'UNSAFE_CONTENT');
+});
+test('missing bindings are reported and can be stripped explicitly', () => {
+  const text = JSON.stringify(buildEnvelope(sampleDoc(), { source: 'draft' }));
+  const result = parseEnvelope(text, { availableBindingIds: [] });
+  assert.deepEqual(result.missingBindings, ['bind-1']);
+  const stripped = stripMissingBindings(result.document!, []);
+  assert.deepEqual(stripped.sections[0]!.components.map((c) => Object.keys(c.bindings ?? {}).length), [0, 0]);
+});
+
+// ── T-106: autosave checkpoint policy (every server save is an immutable revision) ──
+import { CHECKPOINT_MS, QUIET_MS, nextSaveDelay } from '../autosavePolicy.ts';
+test('autosave waits for quiet and never saves closer than one checkpoint to the previous save', () => {
+  const t0 = 1_000_000;
+  assert.equal(nextSaveDelay(t0, 0), QUIET_MS, 'first save: just wait for quiet');
+  assert.equal(nextSaveDelay(t0, t0 - 10_000), CHECKPOINT_MS - 10_000, 'saved 10s ago: wait for the checkpoint');
+  assert.equal(nextSaveDelay(t0, t0 - CHECKPOINT_MS - 1), QUIET_MS, 'checkpoint already passed: quiet only');
+  // a 30-minute editing session produces at most ~15 revisions, not one per pause
+  let now = t0, last = 0, saves = 0;
+  while (now < t0 + 30 * 60_000) { now += nextSaveDelay(now, last); last = now; saves += 1; }
+  assert.ok(saves <= 16, `saves=${saves}`);
+});
+
+test('T-103: hero and definition_list are addable; the library lists 24 addable types and media/workspaces stay out', () => {
+  const addable = addableDefinitions().map((definition) => definition.type);
+  assert.ok(addable.includes('hero') && addable.includes('definition_list'));
+  assert.equal(addable.length, 24);
+  for (const blocked of ['image', 'video', 'file', 'evaluation_workspace', 'document_workspace']) assert.ok(!addable.includes(blocked), blocked);
+});
+
+import { groupableComponents, panelGroupItems } from './documentOps.ts';
+test('panel_group is built from real sibling components, refused with fewer than two, and members are never shared between groups', () => {
+  let doc = addSection({ schemaVersion: 1 as const, defaultLocale: 'es', fallbackLocales: [] as string[], sections: [] })!.doc;
+  const sid = doc.sections[0]!.id;
+  assert.equal(addComponent(doc, sid, { type: 'panel_group', props: {} }), null, 'empty section: refused');
+  doc = addComponent(doc, sid, { type: 'card', props: { title: { es: 'Uno' } } })!.doc;
+  assert.equal(addComponent(doc, sid, { type: 'panel_group', props: {} }), null, 'one component: refused');
+  doc = addComponent(doc, sid, { type: 'card', props: { title: { es: 'Dos' } } })!.doc;
+  doc = addComponent(doc, sid, { type: 'heading', props: { text: { es: 'Tres' }, level: 2 } })!.doc;
+  const added = addComponent(doc, sid, { type: 'panel_group', props: {} })!;
+  const group = added.doc.sections[0]!.components.find((c) => c.id === added.componentId)!;
+  const items = group.props.items as Array<{ componentId: string; label: Record<string, string> }>;
+  assert.equal(items.length, 3);
+  assert.ok(items.every((item) => doc.sections[0]!.components.some((c) => c.id === item.componentId)), 'only real ids');
+  assert.deepEqual(items.map((item) => item.label.es), ['Uno', 'Dos', 'Tres']);
+  assert.equal(groupableComponents(added.doc.sections[0]!).length, 0, 'members are taken by the first group');
+  assert.equal(groupableComponents(added.doc.sections[0]!, added.componentId).length, 3, 'but they are offered to their own group');
+  assert.equal(panelGroupItems(added.doc.sections[0]!, 'es', [items[0]!.componentId], added.componentId), null, 'a group needs two');
+});

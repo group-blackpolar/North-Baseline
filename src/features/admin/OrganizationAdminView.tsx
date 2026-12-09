@@ -118,7 +118,7 @@ export function OrganizationAdminView({ organizationId }: { organizationId: stri
 
   return <main className="h-full overflow-auto p-4 md:p-6"><div className="mx-auto max-w-6xl space-y-5">
     <header className="flex flex-col gap-3 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between"><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">{t('admin.eyebrow')}</p><h1 className="mt-1 font-display text-2xl font-semibold">{t('admin.title')}</h1><p className="mt-1 max-w-2xl text-sm text-text-secondary">{t('admin.description')}</p></div><button type="button" onClick={() => void reload()} className="rounded-md border border-border px-3 py-2 text-sm hover:bg-surface-hover">{t('admin.refresh')}</button></header>
-    {mutationError && <p role="alert" className="rounded-md border border-error/30 bg-error/10 px-3 py-2 text-sm text-error">{mutationError}</p>}
+    {mutationError && <p role="alert" className="rounded-md border border-error/30 bg-error/10 px-3 py-2 text-sm text-error-text">{mutationError}</p>}
     {catalogWarning && <p role="status" className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-200">{catalogWarning}</p>}
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <section className="rounded-xl border border-border bg-surface p-4 md:p-5">

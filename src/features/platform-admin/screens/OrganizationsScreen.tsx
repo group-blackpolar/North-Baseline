@@ -70,7 +70,7 @@ export function OrganizationsScreen() {
           <span className="text-text-muted">{t('pa.noOwner')}</span>
         ),
     },
-    { key: 'status', header: t('pa.col.status'), render: (row) => <span className={row.status === 'ACTIVE' ? 'text-success' : 'text-error'}>{row.status}</span> },
+    { key: 'status', header: t('pa.col.status'), render: (row) => <span className={row.status === 'ACTIVE' ? 'text-success-text' : 'text-error-text'}>{row.status}</span> },
     { key: 'members', header: t('pa.col.members'), render: (row) => row.memberCount.toLocaleString(locale) },
     { key: 'groups', header: t('pa.col.groups'), render: (row) => row.groupCount.toLocaleString(locale) },
     {

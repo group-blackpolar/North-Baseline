@@ -164,13 +164,13 @@ export function PacedPlayer({ organizationId, attempt: initial, onFinished, onEx
             <p className="truncate text-[11px] text-text-muted">{section ? t('ev.paced.sessionOf', { n: sectionIndex + 1, total: sections.length }) : ''}</p>
           </div>
           <span role="status" className="hidden shrink-0 items-center gap-1 text-[11px] text-text-muted sm:inline-flex">
-            {syncState === 'offline' ? <><CloudSlash className="size-3.5 text-warning" aria-hidden />{t('ev.player.offline')}</> : <><CheckCircle className="size-3.5" aria-hidden />{syncState === 'saved' ? t('ev.player.saved') : t('ev.player.saving')}</>}
+            {syncState === 'offline' ? <><CloudSlash className="size-3.5 text-warning-text" aria-hidden />{t('ev.player.offline')}</> : <><CheckCircle className="size-3.5" aria-hidden />{syncState === 'saved' ? t('ev.player.saved') : t('ev.player.saving')}</>}
           </span>
           <div className="flex shrink-0 flex-col items-end leading-tight" aria-label={t('ev.paced.globalTimer')}>
             <span className="text-[10px] uppercase tracking-wide text-text-muted">{t('ev.paced.global')}</span>
             <span role="timer" className="text-sm font-semibold tabular-nums text-text">{globalLeft === null ? '—' : formatClock(globalLeft)}</span>
           </div>
-          <div className={cn('flex shrink-0 flex-col items-end rounded-lg border px-2.5 py-1 leading-tight', urgent ? 'border-error/60 bg-error/10 text-error' : 'border-border text-text')} aria-label={t('ev.paced.questionTimer')}>
+          <div className={cn('flex shrink-0 flex-col items-end rounded-lg border px-2.5 py-1 leading-tight', urgent ? 'border-error/60 bg-error/10 text-error-text' : 'border-border text-text')} aria-label={t('ev.paced.questionTimer')}>
             <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-wide opacity-80"><Timer className="size-3" aria-hidden />{t('ev.paced.question')}</span>
             <span role="timer" className="text-lg font-semibold tabular-nums">{questionLeft === null ? '—' : formatClock(questionLeft)}</span>
           </div>
@@ -178,7 +178,7 @@ export function PacedPlayer({ organizationId, attempt: initial, onFinished, onEx
         </div>
         <div className="h-1 bg-surface-hover" role="progressbar" aria-label={t('ev.paced.questionTimer')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(questionPct)}><div className={cn('h-full transition-[width] duration-300 ease-linear', urgent ? 'bg-error' : 'bg-accent')} style={{ width: `${questionPct}%` }} /></div>
         <div className="flex items-center justify-between gap-2 px-3 py-1 text-[11px] text-text-muted sm:px-4"><span>{t('ev.paced.progress', { n: (progress?.index ?? 0) + 1, total })}</span><span>{t('ev.paced.inSession', { done: doneInSection, total: section?.total ?? 0 })}</span></div>
-        {notice ? <p role={notice.tone === 'warn' ? 'alert' : 'status'} className={cn('flex items-center justify-between gap-2 px-4 py-1.5 text-xs', notice.tone === 'warn' ? 'bg-warning/15 text-warning' : 'bg-accent/10 text-text')}><span className="min-w-0">{notice.text}</span><button type="button" className="shrink-0 underline" onClick={() => setNotice(null)}>{t('ev.player.dismiss')}</button></p> : null}
+        {notice ? <p role={notice.tone === 'warn' ? 'alert' : 'status'} className={cn('flex items-center justify-between gap-2 px-4 py-1.5 text-xs', notice.tone === 'warn' ? 'bg-warning/15 text-warning-text' : 'bg-accent/10 text-text')}><span className="min-w-0">{notice.text}</span><button type="button" className="shrink-0 underline" onClick={() => setNotice(null)}>{t('ev.player.dismiss')}</button></p> : null}
       </header>
 
       <main ref={scroller} className={cn('min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain', passage && 'lg:overflow-hidden')}>
@@ -207,7 +207,7 @@ export function PacedPlayer({ organizationId, attempt: initial, onFinished, onEx
 
       {passage ? <Sheet open={textOpen} onOpenChange={setTextOpen} title={passage.title}><Blocks blocks={passage.body} /></Sheet> : null}
       <ConfirmDialog open={confirmOmit} busy={busy} title={t('ev.paced.omitTitle')} description={t('ev.paced.omitBody')} confirmLabel={t('ev.paced.omitConfirm')} onCancel={() => setConfirmOmit(false)} onConfirm={() => { setConfirmOmit(false); void confirm(null); }}>
-        <p className="flex items-center gap-2 text-sm text-warning"><WarningCircle className="size-4" aria-hidden />{t('ev.paced.omitHint')}</p>
+        <p className="flex items-center gap-2 text-sm text-warning-text"><WarningCircle className="size-4" aria-hidden />{t('ev.paced.omitHint')}</p>
       </ConfirmDialog>
     </div>,
     portalContainer() ?? document.body,

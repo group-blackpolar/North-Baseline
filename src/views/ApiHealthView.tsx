@@ -58,7 +58,7 @@ export function ApiHealthView() {
           <CardContent className="pt-5">
             <div className="text-[10px] font-mono text-text-secondary uppercase">Estado</div>
             <div className="font-display text-xl mt-1 flex items-center gap-2">
-              <span className={status === 'up' ? 'text-accent' : status === 'down' ? 'text-warning' : 'text-text-secondary'}>●</span>
+              <span className={status === 'up' ? 'text-accent' : status === 'down' ? 'text-warning-text' : 'text-text-secondary'}>●</span>
               {status === 'up' ? 'operativo' : status === 'down' ? 'caído' : 'verificando…'}
             </div>
           </CardContent>

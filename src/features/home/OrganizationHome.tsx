@@ -191,7 +191,7 @@ export function OrganizationHome({ user }: { user: SessionUser }) {
   const openAssistant = () => window.dispatchEvent(new Event(OPEN_ASSISTANT_EVENT));
   const operational = platform.data?.operational ?? false;
   const statusPill = (
-    <span className={cn('inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11.5px] font-semibold', operational ? 'border-success/40 bg-success/10 text-success' : 'border-warning/40 bg-warning/10 text-warning')}>
+    <span className={cn('inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11.5px] font-semibold', operational ? 'border-success/40 bg-success/10 text-success-text' : 'border-warning/40 bg-warning/10 text-warning-text')}>
       <span className={cn('size-1.5 rounded-full', operational ? 'bg-success shadow-[0_0_0_3px_rgb(18_183_106/0.2)]' : 'bg-warning')} />{operational ? t('oh2.platform.ok') : t('oh2.platform.degraded')}
     </span>
   );

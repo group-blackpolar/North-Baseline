@@ -1,6 +1,7 @@
 import { ArrowCounterClockwise, ArrowClockwise, ArrowLeft, ArrowUpRight, Check, CircleNotch, ClockCounterClockwise, DeviceMobile, DeviceTablet, Desktop, Eye, FloppyDisk, Gear, PencilSimple, SidebarSimple, Stack, WarningCircle } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
-import { ArrowsIn, ArrowsOut } from '@phosphor-icons/react';
+import { ArrowsIn, ArrowsOut, GridFour } from '@phosphor-icons/react';
+import { setGridGuides, useGridGuides } from './gridGuides';
 import { Button } from '@/components/ui/button';
 import { IconButton } from '@/components/ui/icon-button';
 import { Status } from '@/components/ui/status';
@@ -16,6 +17,18 @@ const MODES: Array<{ id: ActiveTabMode; icon: typeof Eye; key: 'st.mode.edit' | 
   { id: 'revisions', icon: ClockCounterClockwise, key: 'st.mode.versions' },
 ];
 const DEVICE_ICON: Record<Device, typeof Desktop> = { desktop: Desktop, tablet: DeviceTablet, mobile: DeviceMobile };
+
+function JsonButton() {
+  const { t } = useI18n();
+  const { setModal } = useViewsEditor();
+  return <Button className="max-md:min-w-11" size="sm" variant="ghost" title={t('st.toolbar.jsonHint')} onClick={() => setModal({ type: 'dev_json' })}>JSON</Button>;
+}
+
+function GridToggle() {
+  const { t } = useI18n();
+  const on = useGridGuides();
+  return <Button className="max-md:min-w-11" size="sm" variant={on ? 'secondary' : 'ghost'} aria-pressed={on} title={t('st.toolbar.gridHint')} onClick={() => setGridGuides(!on)}><GridFour aria-hidden="true" /><span className="max-md:sr-only">{t('st.toolbar.grid')}</span></Button>;
+}
 
 /** Real Fullscreen API, only from a user gesture; hidden where the browser does not offer it (the editor already fills its tab). */
 function FullscreenButton() {
@@ -57,10 +70,10 @@ export function StudioToolbar({ compact, exiting, issues, onExit, onPublish, onV
   return (
     <header className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-border bg-surface px-3 py-1.5">
       <div className="flex min-w-0 items-center gap-2">
-        <Button size="sm" variant="ghost" loading={exiting} onClick={onExit} aria-label={t('st.toolbar.exit')}><ArrowLeft aria-hidden="true" /><span className="max-sm:hidden">{t('st.toolbar.exit')}</span></Button>
+        <Button className="max-md:min-w-11" size="sm" variant="ghost" loading={exiting} onClick={onExit} aria-label={t('st.toolbar.exit')}><ArrowLeft aria-hidden="true" /><span className="max-sm:hidden">{t('st.toolbar.exit')}</span></Button>
         <div className="min-w-0">
           <h1 className="truncate font-display text-sm font-semibold leading-4 text-text">{name}</h1>
-          <p className="truncate font-mono text-[11px] leading-4 text-text-muted">/{activePanel?.slug}</p>
+          <p className="truncate font-mono text-[11px] leading-4 text-text-muted max-md:hidden">/{activePanel?.slug}</p>
         </div>
         <Status tone={published ? 'active' : 'neutral'}>{published ? t('st.status.published') : activePanel?.status === 'ARCHIVED' ? t('st.status.archived') : t('st.status.draft')}</Status>
       </div>
@@ -79,7 +92,7 @@ export function StudioToolbar({ compact, exiting, issues, onExit, onPublish, onV
             type="button"
             aria-pressed={activeMode === id}
             onClick={() => setActiveMode(id)}
-            className={cn('flex h-7 items-center gap-1.5 rounded-md px-2 text-xs font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent/40', activeMode === id ? 'bg-surface text-text shadow-sm' : 'text-text-muted hover:text-text')}
+            className={cn('flex h-7 items-center gap-1.5 rounded-md px-2 text-xs font-medium max-md:h-11 max-md:min-w-11 max-md:justify-center outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent/40', activeMode === id ? 'bg-surface text-text shadow-sm' : 'text-text-muted hover:text-text')}
           ><Glyph className="size-3.5" aria-hidden="true" /><span className="max-md:sr-only">{t(key)}</span></button>
         ))}
       </nav>
@@ -100,14 +113,16 @@ export function StudioToolbar({ compact, exiting, issues, onExit, onPublish, onV
         </div>
       ) : null}
 
-      <div className="ml-auto flex items-center gap-2">
-        <FullscreenButton />
+      <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-2">
+        <span className="max-md:hidden"><GridToggle /></span>
+        <JsonButton />
+        <span className="max-md:hidden"><FullscreenButton /></span>
         <Status tone={stateTone[state]} role="status" aria-live="polite">{t(`st.save.${state}` as 'st.save.saved')}</Status>
-        <Button size="sm" variant="ghost" onClick={onValidate} loading={validating} aria-label={t('st.toolbar.check')} title={t('st.toolbar.check')}>
-          {issues && issues.errors > 0 ? <WarningCircle className="text-error" aria-hidden="true" /> : <Check aria-hidden="true" />}
+        <Button className="max-md:min-w-11" size="sm" variant="ghost" onClick={onValidate} loading={validating} aria-label={t('st.toolbar.check')} title={t('st.toolbar.check')}>
+          {issues && issues.errors > 0 ? <WarningCircle className="text-error-text" aria-hidden="true" /> : <Check aria-hidden="true" />}
           <span className="max-lg:sr-only">{issues ? (issues.errors ? t('st.toolbar.errors', { n: issues.errors }) : issues.warnings ? t('st.toolbar.warnings', { n: issues.warnings }) : t('st.toolbar.healthy')) : t('st.toolbar.check')}</span>
         </Button>
-        <Button size="sm" variant="outline" onClick={() => void saveNow()} disabled={saving || !isDirty} aria-label={t('st.toolbar.save')}>
+        <Button className="max-md:min-w-11" size="sm" variant="outline" onClick={() => void saveNow()} disabled={saving || !isDirty} aria-label={t('st.toolbar.save')}>
           {saving ? <CircleNotch className="animate-spin" aria-hidden="true" /> : <FloppyDisk aria-hidden="true" />}
           <span className="max-md:sr-only">{t('st.toolbar.save')}</span>
         </Button>

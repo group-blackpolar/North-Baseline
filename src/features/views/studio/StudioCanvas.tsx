@@ -2,21 +2,27 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExterna
 import { ArrowDown, ArrowUp, Copy, DotsSixVertical, Plus, Rows, Trash } from '@phosphor-icons/react';
 import { componentProps } from '@/features/admin/contentDocument';
 import { IconButton } from '@/components/ui/icon-button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { EmptyState } from '@/components/ui/empty-state';
 import { useI18n } from '@/lib/i18n';
 import type { PanelDocument } from '@/lib/northAdmin';
 import { cn } from '@/lib/utils';
 import { useViewsEditor } from '../ViewsEditorContext';
 import { ComponentPreview } from './ComponentPreview';
-import { addComponent, addSection, duplicateComponent, duplicateSection, findComponent, moveSection, placementStatus, removeComponent, removeSection, setComponentCell, setSectionLayout, setSectionName, type Component, type Section } from './documentOps';
+import { deriveChangeCount, deriveDeviceLayout, addComponent, addSection, duplicateComponent, duplicateSection, findComponent, moveSection, placeNewComponent, placementStatus, removeComponent, removeSection, setComponentCell, setSectionLayout, setSectionName, type Component, type Section } from './documentOps';
 import { cellRect, clampCell, columnAt, growBy, nudge, resizeCell, rowAt, type Cell, type GridMetrics, type ResizeHandle } from './grid';
+import { matrixOf, type MatrixSectionLike } from '../layout/gridEngine';
 import { readMetrics } from './geometry';
+import { GridGuides, useGridGuides } from './gridGuides';
 import { DEVICE_WIDTH, definitionOf, defaultSizes, type Device } from './registry';
 import type { PanelBinding } from './studioApi';
 import { componentLabelKey } from './labels';
 import { CellFillProvider } from '@/features/analytics/cellFill';
 
 export const LIBRARY_MIME = 'application/x-north-component';
+/** The type being dragged from the library. `dragover` cannot read dataTransfer data, so the library tells us at dragstart (ghost = real size). */
+let draggedLibraryType: string | null = null;
+export const setDraggedLibraryType = (type: string | null) => { draggedLibraryType = type; };
 const GAP_CLASS = { none: 'gap-0', sm: 'gap-2', md: 'gap-4', lg: 'gap-6' } as const;
 const HANDLES: Array<{ handle: ResizeHandle; className: string; cursor: string }> = [
   { handle: 'e', className: 'right-[-5px] top-1/2 h-8 w-2.5 -translate-y-1/2', cursor: 'cursor-ew-resize' },
@@ -43,11 +49,36 @@ function createGhostStore() {
 }
 type GhostStore = ReturnType<typeof createGhostStore>;
 
+/** Tablet/mobile have their own layout: say so, and offer the explicit "derive from desktop" action (never automatic). */
+function DeviceBanner({ device }: { device: Device }) {
+  const { t } = useI18n();
+  const { getDocument, commit } = useViewsEditor();
+  const [open, setOpen] = useState(false);
+  const count = open ? deriveChangeCount(getDocument()!, device) : 0;
+  return (
+    <div className="flex flex-wrap items-center gap-2 rounded-lg border border-accent/30 bg-accent/5 px-3 py-1.5 text-xs text-text-secondary" onClick={(event) => event.stopPropagation()}>
+      <span className="min-w-0 flex-1">{t('st.derive.banner', { device: t(`st.device.${device}` as never) })}</span>
+      <button type="button" onClick={() => setOpen(true)} className="h-7 rounded-md border border-border-control bg-surface px-2 font-medium text-text hover:bg-surface-hover">{t('st.derive.action')}</button>
+      <ConfirmDialog open={open} title={t('st.derive.title')} description={t('st.derive.body', { n: count, device: t(`st.device.${device}` as never) })} confirmLabel={t('st.derive.confirm')}
+        onCancel={() => setOpen(false)} onConfirm={() => { const doc = getDocument(); if (doc) commit(deriveDeviceLayout(doc, device)); setOpen(false); }} />
+    </div>
+  );
+}
+
+/** The grid guides exist only while something is being dragged or resized in this section (and the toolbar toggle is on). */
+function GuidesWhileDragging({ store, sectionId, grid, gapClass }: { store: GhostStore; sectionId: string; grid: HTMLElement | null; gapClass: string }) {
+  const ghost = useSyncExternalStore(store.subscribe, store.get, store.get);
+  return ghost && ghost.sectionId === sectionId ? <GridGuides grid={grid} gapClass={gapClass} /> : null;
+}
+
 function GhostLayer({ store, sectionId, gridRef }: { store: GhostStore; sectionId: string; gridRef: React.RefObject<HTMLDivElement | null> }) {
+  const { t } = useI18n();
   const ghost = useSyncExternalStore(store.subscribe, store.get, store.get);
   if (!ghost || ghost.sectionId !== sectionId || !gridRef.current) return null;
-  const rect = cellRect(ghost.cell, readMetrics(gridRef.current));
-  return <div aria-hidden="true" data-valid={ghost.valid !== false} className={cn('pointer-events-none absolute z-20 rounded-xl border-2 border-dashed', ghost.valid === false ? 'border-error bg-error/10' : ghost.swap ? 'border-warning bg-warning/10' : 'border-accent bg-accent/10')} style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height }} />;
+  const grid = gridRef.current;
+  const rect = cellRect(ghost.cell, readMetrics(grid));
+  // The ghost is positioned against the section wrapper (which has top padding in edit mode), not the grid: add the grid's own offset.
+  return <div aria-hidden="true" data-valid={ghost.valid !== false} className={cn('pointer-events-none absolute z-20 rounded-xl border-2 border-dashed', ghost.valid === false ? 'border-error bg-error/10' : ghost.swap ? 'border-warning bg-warning/10' : ghost.kind === 'drop' ? 'border-accent bg-accent/10' : 'border-accent bg-transparent')} style={{ left: grid.offsetLeft + rect.left, top: grid.offsetTop + rect.top, width: rect.width, height: rect.height }}><span className="absolute -top-5 left-0 whitespace-nowrap rounded bg-accent px-1.5 py-0.5 text-[10px] font-medium text-white">{t('st.canvas.cellInfo', { x1: ghost.cell.x + 1, x2: ghost.cell.x + ghost.cell.w, y1: ghost.cell.y + 1, y2: ghost.cell.y + ghost.cell.h, w: ghost.cell.w, h: ghost.cell.h })}</span></div>;
 }
 
 // ── Item ───────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -118,7 +149,7 @@ const CanvasItem = memo(function CanvasItem({ organizationId, sectionId, compone
             ><DotsSixVertical className="size-4" weight="bold" aria-hidden="true" /></span>
             <span className="px-1 text-[11px] font-medium text-text-secondary">{label}</span>
             <IconButton size="icon-sm" label={t('st.canvas.duplicate')} icon={<Copy />} onClick={() => actions.duplicate(component.id)} />
-            <IconButton size="icon-sm" label={t('st.canvas.remove')} icon={<Trash />} onClick={() => actions.remove(component.id)} className="hover:text-error" />
+            <IconButton size="icon-sm" label={t('st.canvas.remove')} icon={<Trash />} onClick={() => actions.remove(component.id)} className="hover:text-error-text" />
           </div>
           {HANDLES.map(({ handle, className, cursor }) => (
             <span
@@ -166,7 +197,7 @@ function SectionHeader({ section, index, count, selected, locale, onOpenLibrary 
       <IconButton size="icon-sm" label={t('st.section.moveUp')} icon={<ArrowUp />} disabled={index === 0} onClick={() => edit((doc) => moveSection(doc, section.id, -1))} />
       <IconButton size="icon-sm" label={t('st.section.moveDown')} icon={<ArrowDown />} disabled={index === count - 1} onClick={() => edit((doc) => moveSection(doc, section.id, 1))} />
       <IconButton size="icon-sm" label={t('st.section.duplicate')} icon={<Copy />} onClick={() => { const doc = getDocument(); const next = doc ? duplicateSection(doc, section.id) : null; if (next) commit(next.doc); }} />
-      <IconButton size="icon-sm" label={t('st.section.remove')} icon={<Trash />} onClick={() => edit((doc) => removeSection(doc, section.id))} className="hover:text-error" />
+      <IconButton size="icon-sm" label={t('st.section.remove')} icon={<Trash />} onClick={() => edit((doc) => removeSection(doc, section.id))} className="hover:text-error-text" />
     </div>
   );
 }
@@ -343,12 +374,14 @@ export function StudioCanvas({ readOnly = false, bindings, locales, onOpenLibrar
     if (!grid) return;
     const metrics = readMetrics(grid);
     const at = pointToCell(grid, metrics, event.clientX, event.clientY);
-    // The dragged type is not readable during dragover (browser security); a one-cell preview marks the drop origin.
-    ghost.set({ sectionId: section.id, cell: clampCell({ x: at.col, y: at.row, w: 3, h: 2 }), kind: 'drop' });
+    // The type is not readable from dataTransfer during dragover, but the library reported it at dragstart: the preview has the real size.
+    const size = draggedLibraryType && definitionOf(draggedLibraryType) ? defaultSizes(draggedLibraryType)[ctxRef.current.device] : { w: 3, h: 2 };
+    ghost.set({ sectionId: section.id, cell: clampCell({ x: at.col, y: at.row, w: size.w, h: size.h }), kind: 'drop' });
   };
   const onDrop = (event: React.DragEvent<HTMLElement>, section: Section) => {
     const type = event.dataTransfer.getData(LIBRARY_MIME);
     ghost.set(null);
+    draggedLibraryType = null;
     if (readOnly || !type || !definitionOf(type)?.addable) return;
     event.preventDefault();
     const grid = gridRefs.current.get(section.id);
@@ -359,7 +392,7 @@ export function StudioCanvas({ readOnly = false, bindings, locales, onOpenLibrar
     if (!added) return;
     const at = pointToCell(grid, readMetrics(grid), event.clientX, event.clientY);
     const size = defaultSizes(type)[dev];
-    commit(setComponentCell(added.doc, added.componentId, dev, clampCell({ x: at.col, y: at.row, w: size.w, h: size.h })));
+    commit(placeNewComponent(added.doc, added.componentId, dev, clampCell({ x: at.col, y: at.row, w: size.w, h: size.h })));
     selectComponent(section.id, added.componentId);
     setAnnouncement(tRef.current('st.canvas.added', { name: tRef.current(componentLabelKey(type)) }));
   };
@@ -380,13 +413,27 @@ export function StudioCanvas({ readOnly = false, bindings, locales, onOpenLibrar
         className={cn('mx-auto space-y-6 transition-[max-width] duration-(--duration-base)', width ? 'rounded-2xl border border-border bg-background p-4 shadow-soft' : 'max-w-[1680px]')}
         style={width ? { maxWidth: width } : undefined}
       >
+        {!readOnly && device !== 'desktop' ? <DeviceBanner device={device} /> : null}
         {sections.length === 0 ? (
+          <div
+            onDragOver={readOnly ? undefined : (event) => { if (event.dataTransfer.types.includes(LIBRARY_MIME)) { event.preventDefault(); event.dataTransfer.dropEffect = 'copy'; } }}
+            onDrop={readOnly ? undefined : (event) => {
+              const type = event.dataTransfer.getData(LIBRARY_MIME);
+              draggedLibraryType = null;
+              if (!type || !definitionOf(type)?.addable) return;
+              event.preventDefault();
+              const doc = ctx.getDocument();
+              const added = doc ? addComponent(doc, null, { type, props: componentProps(type as never) }) : null;
+              if (added) { ctx.commit(added.doc); ctx.selectComponent(added.sectionId, added.componentId); }
+            }}
+          >
           <EmptyState
             icon={Rows}
             title={t('st.canvas.emptyTitle')}
             body={t('st.canvas.emptyBody')}
             action={!readOnly ? <button type="button" onClick={(event) => { event.stopPropagation(); onOpenLibrary(null); }} className="inline-flex h-8 items-center gap-1.5 rounded-md bg-accent px-3 text-[13px] font-medium text-white hover:bg-accent-hover"><Plus className="size-4" />{t('st.library.title')}</button> : undefined}
           />
+          </div>
         ) : null}
         {sections.map((section, index) => (
           <SectionBlock
@@ -435,8 +482,12 @@ function SectionBlock({ section, index, count, readOnly, device, selected, local
 }) {
   const { t } = useI18n();
   const gridRef = useRef<HTMLDivElement | null>(null);
-  const matrix = Boolean(section.layout.rowHeight) && device === 'desktop';
-  const setRef = useCallback((element: HTMLDivElement | null) => { gridRef.current = element; registerGrid(element); }, [registerGrid]);
+  // Same rule as the published page (shared grid engine): a fixed matrix only on desktop and only with `rowHeight`.
+  const matrixDef = matrixOf(section as unknown as MatrixSectionLike, device);
+  const matrix = matrixDef !== null;
+  const guides = useGridGuides();
+  const [gridEl, setGridEl] = useState<HTMLDivElement | null>(null);
+  const setRef = useCallback((element: HTMLDivElement | null) => { gridRef.current = element; setGridEl(element); registerGrid(element); }, [registerGrid]);
   return (
     <section
       aria-label={section.name?.[locale] || t('st.section.namePlaceholder', { n: index + 1 })}
@@ -448,7 +499,7 @@ function SectionBlock({ section, index, count, readOnly, device, selected, local
     >
       {!readOnly ? <SectionHeader section={section} index={index} count={count} selected={selected} locale={locale} onOpenLibrary={onOpenLibrary} /> : null}
       <div className={cn('relative', !readOnly && 'pt-6')}>
-        <div ref={setRef} style={matrix ? { gridAutoRows: `${section.layout.rowHeight}px` } : undefined} className={cn('grid grid-cols-12', !matrix && 'auto-rows-[minmax(2rem,auto)]', GAP_CLASS[section.layout.gap], !readOnly && section.components.length === 0 && 'min-h-24')}>
+        <div ref={setRef} style={matrixDef ? { gridAutoRows: `${matrixDef.rowHeight}px` } : undefined} className={cn('grid grid-cols-12', !matrix && 'auto-rows-[minmax(2rem,auto)]', GAP_CLASS[section.layout.gap], !readOnly && section.components.length === 0 && 'min-h-24')}>
           {section.components.map((component) => (
             <CanvasItem
               key={component.id}
@@ -472,6 +523,7 @@ function SectionBlock({ section, index, count, readOnly, device, selected, local
             <Plus className="size-4" />{t('st.section.emptyHint')}
           </button>
         ) : null}
+        {!readOnly && guides ? <GuidesWhileDragging store={ghost} sectionId={section.id} grid={gridEl} gapClass={GAP_CLASS[section.layout.gap]} /> : null}
         <GhostLayer store={ghost} sectionId={section.id} gridRef={gridRef} />
       </div>
     </section>

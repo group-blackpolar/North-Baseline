@@ -156,7 +156,7 @@ export function DocumentDetail({ organizationId, documentId, initial, can, chann
                 {can.send && sendable && <Button variant="ghost" onClick={() => { setMenuOpen(false); setDialog('email'); }}><Envelope className="size-4" />{t('documents.sendEmail')}</Button>}
                 {can.send && sendable && <Button variant="ghost" onClick={() => { setMenuOpen(false); setDialog('whatsapp'); }}><ChatCircle className="size-4" />{t('documents.sendWhatsApp')}</Button>}
                 {transitions.map((status) => <Button key={status} variant="ghost" disabled={busy === 'status'} onClick={() => { setMenuOpen(false); changeStatus(status); }}>{t('documents.changeStatus')}: {t(`documents.status.${status}` as never)}</Button>)}
-                {can.delete && document.status === 'DRAFT' && <Button variant="ghost" className="text-error" disabled={busy === 'delete'} onClick={() => { setMenuOpen(false); if (window.confirm(t('documents.confirmDelete'))) void run('delete', async () => { await deleteDocument(organizationId, document.id); onDeleted(); }); }}><Trash className="size-4" />{t('documents.delete')}</Button>}
+                {can.delete && document.status === 'DRAFT' && <Button variant="ghost" className="text-error-text" disabled={busy === 'delete'} onClick={() => { setMenuOpen(false); if (window.confirm(t('documents.confirmDelete'))) void run('delete', async () => { await deleteDocument(organizationId, document.id); onDeleted(); }); }}><Trash className="size-4" />{t('documents.delete')}</Button>}
               </div>
             </Sheet>
           </div>
@@ -177,7 +177,7 @@ export function DocumentDetail({ organizationId, documentId, initial, can, chann
         )}
       </header>
       <ErrorNote message={error} />
-      {notice && <p role="status" className="text-xs text-success">{notice}</p>}
+      {notice && <p role="status" className="text-xs text-success-text">{notice}</p>}
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="space-y-4">

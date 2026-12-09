@@ -21,7 +21,7 @@ export function InsightCards({ props, bindings, locales }: { props: Props; bindi
   const rules = parseRules(props.items);
   return (
     <div className="flex h-full min-h-0 flex-col">
-      {title ? <h3 className="mb-2 flex items-center gap-1.5 font-display text-[length:calc(0.95rem*var(--s,1))] font-semibold text-text"><Lightbulb className="size-4 text-warning" weight="fill" aria-hidden="true" />{title}</h3> : null}
+      {title ? <h3 className="mb-2 flex items-center gap-1.5 font-display text-[length:calc(0.95rem*var(--s,1))] font-semibold text-text"><Lightbulb className="size-4 text-warning-text" weight="fill" aria-hidden="true" />{title}</h3> : null}
       <ul className="grid flex-1 grid-cols-1 gap-2 sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
         {rules.map((rule) => <li key={rule.id} className="min-w-0"><InsightCard rule={rule} bindingId={bindingIdOf(bindings, rule.binding)} locales={locales} /></li>)}
       </ul>

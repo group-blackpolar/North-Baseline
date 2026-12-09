@@ -116,7 +116,7 @@ function QuestionCard({ q, index, total, open, locked, passages, sections, skill
           <span className="shrink-0 font-display text-sm font-semibold text-text">{t('ev.player.question', { n: index + 1 })}</span>
           <span className="min-w-0 flex-1 truncate text-sm text-text-secondary">{summary}</span>
           {q.aiDraft ? <span className="inline-flex shrink-0 items-center rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-medium text-accent">{t('ev.builder.aiDraft')}</span> : null}
-          {issues.length ? <span className="inline-flex shrink-0 items-center gap-1 text-xs text-warning"><WarningCircle className="size-4" aria-hidden /><span className="hidden sm:inline">{t('ev.builder.incomplete')}</span></span> : null}
+          {issues.length ? <span className="inline-flex shrink-0 items-center gap-1 text-xs text-warning-text"><WarningCircle className="size-4" aria-hidden /><span className="hidden sm:inline">{t('ev.builder.incomplete')}</span></span> : null}
         </button>
         <Button size="icon-sm" variant="ghost" aria-label={t('ev.builder.moveUp')} disabled={locked || index === 0} onClick={() => onMove(-1)}><ArrowUp className="size-4" aria-hidden /></Button>
         <Button size="icon-sm" variant="ghost" aria-label={t('ev.builder.moveDown')} disabled={locked || index === total - 1} onClick={() => onMove(1)}><ArrowDown className="size-4" aria-hidden /></Button>
@@ -146,7 +146,7 @@ function QuestionCard({ q, index, total, open, locked, passages, sections, skill
               </div>
             ))}
             <Button size="sm" variant="outline" disabled={locked || q.options.length >= 12} onClick={() => onEdit({ options: [...q.options, { id: newOptionId(), text: '' }] })}><Plus className="size-4" aria-hidden />{t('ev.builder.addOption')}</Button>
-            {!q.correctOptionId ? <p role="status" className="text-xs text-warning">{t('ev.builder.markOne')}</p> : null}
+            {!q.correctOptionId ? <p role="status" className="text-xs text-warning-text">{t('ev.builder.markOne')}</p> : null}
           </fieldset>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <label className="space-y-1"><span className="ui-label">{t('ev.builder.points')}</span><input type="number" inputMode="decimal" min={0.01} max={1000} step={0.25} className={field} defaultValue={q.points} disabled={locked} onChange={(event) => { const value = Number(event.target.value); if (Number.isFinite(value) && value > 0) onEdit({ points: Math.round(value * 100) / 100 }); }} /></label>

@@ -44,11 +44,15 @@
   --color-surface-active: #EAEDF1;
   --color-border: #E4E7EC;
   --color-border-strong: #D0D5DD;
+  /* Boundary of an interactive control (input, select): WCAG 1.4.11 asks 3:1 against the surface. Decorative borders keep --color-border. */
+  --color-border-control: #7B8494;
   --color-text: #16181D;
   --color-text-secondary: #5A6472;
-  --color-text-muted: #8A94A3;
+  --color-text-muted: #657080; /* 4.7:1 on surface and background (AA); was #8A94A3 at 2.9:1 */
 
   --color-accent: #346BEB;
+  /* Text/icons drawn ON an accent fill. White on the light accent, dark on the lifted dark-theme accent (white was 2.8:1 there). */
+  --color-on-accent: #FFFFFF;
   --color-accent-hover: #2557CC;
   --color-accent-soft: rgba(52, 107, 235, 0.12);
   /* CoreCrow AI (violet) */
@@ -60,6 +64,10 @@
   --color-success: #12B76A;
   --color-warning: #F79009;
   --color-error: #F04438;
+  /* Status colours used AS TEXT on a light surface need a darker shade (the fills above are 2.3-3.7:1 as text). Same value as the fill in dark themes. */
+  --color-success-text: #0E7A4B;
+  --color-warning-text: #8A5300;
+  --color-error-text: #C0262D;
 
   /* Surfaces: L0 background · L1 surface (rails, body) · L2 card (.np-card) · L3 floating (shadow-pop/overlay) */
   --color-border-hover: #D0D5DD;
@@ -135,9 +143,11 @@
     --color-surface-active: #232830;
     --color-border: #262B33;
     --color-border-strong: #343B45;
+    --color-border-control: #747F8F;
     --color-text: #EEF1F4;
     --color-text-secondary: #A6AFBA;
-    --color-text-muted: #6E7885;
+    --color-text-muted: #8A94A3;
+    --color-on-accent: #0D0F13;
     --color-accent: #6E96FF;
     --color-accent-hover: #8FB0FF;
     --color-accent-soft: rgba(110, 150, 255, 0.16);
@@ -145,6 +155,9 @@
     --color-success: #34D399;
     --color-warning: #FBBF24;
     --color-error: #F87171;
+    --color-success-text: #34D399;
+    --color-warning-text: #FBBF24;
+    --color-error-text: #F87171;
     --color-border-hover: #343B45;
     --color-card-highlight: rgb(255 255 255 / 0.03);
     --shadow-overlay: 0 8px 12px -4px rgb(0 0 0 / 0.4), 0 24px 48px -12px rgb(0 0 0 / 0.6);
@@ -164,7 +177,7 @@
 
   :focus-visible {
     outline: none;
-    box-shadow: 0 0 0 2px var(--color-background), 0 0 0 4px var(--color-accent-soft);
+    box-shadow: 0 0 0 2px var(--color-background), 0 0 0 4px var(--color-accent);
   }
 
   ::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -201,13 +214,18 @@
     --color-surface-active: #1b2745;
     --color-border: #223052;
     --color-border-strong: #2e3f6b;
+    --color-border-control: #6A7CA8;
     --color-text: #e2e8f8;
     --color-text-secondary: #a8b3d0;
-    --color-text-muted: #6d7aa0;
+    --color-text-muted: #8C98BC;
+    --color-on-accent: #0a1020;
     --color-accent: #6E96FF;
     --color-accent-hover: #8FB0FF;
     --color-accent-soft: rgba(110, 150, 255, 0.16);
     --color-ai: #9B82F0;
+    --color-success-text: #34D399;
+    --color-warning-text: #FBBF24;
+    --color-error-text: #F87171;
     --color-border-hover: #2e3f6b;
     --color-card-highlight: rgb(255 255 255 / 0.03);
     --shadow-overlay: 0 8px 12px -4px rgb(0 0 0 / 0.4), 0 24px 48px -12px rgb(0 0 0 / 0.6);
@@ -441,3 +459,6 @@ a.np-card:active, button.np-card:active, .np-card[role="button"]:active { transf
   --text-3xl: calc(1.875rem * var(--s, 1));
   --text-4xl: calc(2.25rem * var(--s, 1));
 }
+
+/* Keyboard focus must be clearly visible (WCAG 2.4.11 / 1.4.11, 3:1). The many `focus-visible:ring-accent/40` utilities are too faint (40% accent), and Tailwind drops a global override of its ring variable, so an outline in the full accent colour is added. Unlayered and !important so it also beats `outline-none`. */
+:focus-visible { outline: 2px solid var(--color-accent) !important; outline-offset: 2px; }

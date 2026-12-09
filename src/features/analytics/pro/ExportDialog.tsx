@@ -78,12 +78,12 @@ export function ExportDialog({ open, onClose, total, run, request }: { open: boo
                 <input type="range" aria-label={t('export.count')} min={limits.min} max={limits.max} step={limits.max - limits.min > 1_000 ? 100 : 1} value={Math.min(Math.max(count, limits.min), limits.max)} onChange={(event) => setCount(Number(event.target.value))} disabled={status === 'working' || limits.min === limits.max} className="min-w-0 flex-1 accent-(--color-accent)" />
                 <input id="export-count" type="number" inputMode="numeric" min={limits.min} max={limits.max} value={Number.isNaN(count) ? '' : count} onChange={(event) => setCount(event.target.value === '' ? Number.NaN : Number(event.target.value))} disabled={status === 'working'} aria-invalid={!valid} className="h-9 w-28 rounded-md border border-border bg-surface px-2 text-right tabular-nums outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/25" />
               </div>
-              <p className={cn('text-xs', valid ? 'text-text-muted' : 'text-error')}>{t('export.range', { min: numbers.format(limits.min), max: numbers.format(limits.max) })}{total > EXPORT_MAX_ROWS ? ` ${t('export.capped', { n: numbers.format(EXPORT_MAX_ROWS) })}` : ''}</p>
+              <p className={cn('text-xs', valid ? 'text-text-muted' : 'text-error-text')}>{t('export.range', { min: numbers.format(limits.min), max: numbers.format(limits.max) })}{total > EXPORT_MAX_ROWS ? ` ${t('export.capped', { n: numbers.format(EXPORT_MAX_ROWS) })}` : ''}</p>
             </div>
           </>
         )}
-        {status === 'done' ? <p role="status" className="flex items-center gap-1.5 text-success"><CheckCircle className="size-4" aria-hidden="true" />{message}</p> : null}
-        {status === 'error' ? <p role="alert" className="flex items-center gap-1.5 text-error"><WarningCircle className="size-4" aria-hidden="true" />{message}</p> : null}
+        {status === 'done' ? <p role="status" className="flex items-center gap-1.5 text-success-text"><CheckCircle className="size-4" aria-hidden="true" />{message}</p> : null}
+        {status === 'error' ? <p role="alert" className="flex items-center gap-1.5 text-error-text"><WarningCircle className="size-4" aria-hidden="true" />{message}</p> : null}
       </div>
     </Dialog>
   );

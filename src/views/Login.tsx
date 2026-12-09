@@ -360,7 +360,7 @@ export function Login({ onSuccess, onOnboardingIssue, initialMode = 'login' }: L
                 </fieldset>
                 {hasOrganization && <Field label={t('auth.invitation')} hint={t('auth.invitationHint')}><Input value={invitationCode} onChange={(event) => setInvitationCode(event.target.value.replace(/\s/g, ''))} autoComplete="off" maxLength={64} className="font-mono tracking-wide" />
                   {invitationPreview.status === 'checking' && <p className="mt-1 text-xs text-text-muted">{t('auth.invitationChecking')}</p>}
-                  {invitationPreview.status === 'invalid' && <p role="alert" className="mt-1 text-xs text-error">{t('auth.invitationUnavailable')}</p>}
+                  {invitationPreview.status === 'invalid' && <p role="alert" className="mt-1 text-xs text-error-text">{t('auth.invitationUnavailable')}</p>}
                   {invitationPreview.preview && <div className="mt-2 flex items-center gap-2 rounded-lg border border-border bg-surface-hover p-2"><OrganizationAvatar name={invitationPreview.preview.organization.name} iconData={invitationPreview.preview.organization.iconData} className="size-8" /><div className="min-w-0"><p className="truncate text-sm font-medium text-text">{invitationPreview.preview.organization.name}</p><p className="text-xs text-text-secondary">{t('auth.invitationFor')}</p></div></div>}</Field>}
                 <div className="grid sm:grid-cols-2 gap-4">
                   <PasswordField label={t('auth.password')} value={pass} onChange={setPass} visible={showPass} setVisible={setShowPass} showLabel={t('auth.showPassword')} hideLabel={t('auth.hidePassword')} autoComplete="new-password" />

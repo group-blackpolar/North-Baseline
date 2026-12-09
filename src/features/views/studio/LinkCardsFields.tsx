@@ -33,7 +33,7 @@ export function LinkCardsFields({ component, sectionId, locale }: { component: C
           <TextField label={t('st.prop.body')} value={read(item.description, locale)} maxLength={300} onChange={(value) => patch(index, { description: write(item.description, locale, value) })} />
           <TextField label={t('st.lc.panel')} value={item.panelSlug ?? ''} mono maxLength={63} help={t('st.lc.panelHelp')} onChange={(value) => setTarget(index, 'panelSlug', value)} />
           <TextField label={t('st.lc.url')} value={item.href ?? ''} mono maxLength={2048} placeholder="https://" onChange={(value) => setTarget(index, 'href', value)} />
-          {item.href && !isUrl(item.href) ? <p className="text-[11px] text-error">{t('st.lc.urlInvalid')}</p> : null}
+          {item.href && !isUrl(item.href) ? <p className="text-[11px] text-error-text">{t('st.lc.urlInvalid')}</p> : null}
           <div className="grid grid-cols-2 gap-2">
             <SelectField label={t('st.rc.icon')} value={item.icon ?? 'link'} options={ICON_NAMES.map((name) => ({ value: name, label: name }))} onChange={(value) => patch(index, { icon: value })} />
             <SelectField label={t('st.rc.tone')} value={item.tone ?? 'blue'} options={TONES.map((name) => ({ value: name, label: name }))} onChange={(value) => patch(index, { tone: value })} />
@@ -41,7 +41,7 @@ export function LinkCardsFields({ component, sectionId, locale }: { component: C
           <div className="flex gap-1.5">
             <Button size="sm" variant="ghost" aria-label={t('st.rc.up')} disabled={index === 0} onClick={() => move(index, -1)}><ArrowUp className="size-3.5" /></Button>
             <Button size="sm" variant="ghost" aria-label={t('st.rc.down')} disabled={index === items.length - 1} onClick={() => move(index, 1)}><ArrowDown className="size-3.5" /></Button>
-            <Button size="sm" variant="ghost" className="ml-auto text-error" aria-label={t('st.rc.remove')} disabled={items.length <= 1} onClick={() => set(items.filter((_, i) => i !== index))}><Trash className="size-3.5" /></Button>
+            <Button size="sm" variant="ghost" className="ml-auto text-error-text" aria-label={t('st.rc.remove')} disabled={items.length <= 1} onClick={() => set(items.filter((_, i) => i !== index))}><Trash className="size-3.5" /></Button>
           </div>
         </fieldset>
       ))}

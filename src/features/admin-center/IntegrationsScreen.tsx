@@ -98,7 +98,7 @@ function ConnectorsTab({ organizationId }: { organizationId: string }) {
           ))}
         </ul>
       )}
-      {message ? <p role="alert" className="mt-2 text-xs text-error">{message}</p> : null}
+      {message ? <p role="alert" className="mt-2 text-xs text-error-text">{message}</p> : null}
     </DashboardCard>
     <EraseDatasetDialog organizationId={organizationId} dataset={erasing} onClose={() => setErasing(null)} onDone={() => { invalidateOrganization(organizationId); void datasets.reload(); }} />
     </>

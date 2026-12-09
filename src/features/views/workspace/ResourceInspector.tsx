@@ -66,7 +66,7 @@ export function ResourceInspector({ organizationId, resource, userName, onClose,
   const locked = resource.resourceKind === 'SYSTEM';
   const archived = resource.status === 'ARCHIVED';
   const Glyph = resource.kind === 'PANEL' ? FileText : resource.kind === 'CATEGORY' ? Folder : FolderSimple;
-  const loadError = (state: { status: string; error: string | null }) => state.status === 'error' ? <p role="alert" className="text-xs text-error">{state.error}</p> : state.status === 'forbidden' ? <p className="text-xs text-text-muted">{t('adm2.kpi.forbidden')}</p> : null;
+  const loadError = (state: { status: string; error: string | null }) => state.status === 'error' ? <p role="alert" className="text-xs text-error-text">{state.error}</p> : state.status === 'forbidden' ? <p className="text-xs text-text-muted">{t('adm2.kpi.forbidden')}</p> : null;
 
   return (
     <div key={resource.id} className="np-fade-in flex h-full min-h-0 flex-col">
@@ -155,7 +155,7 @@ export function ResourceInspector({ organizationId, resource, userName, onClose,
         ) : null}
         <Button size="sm" variant="ghost" disabled={!canEdit || locked || archived} onClick={() => onRename(resource)}><PencilSimple />{t('adm2.views.act.rename')}</Button>
         <Button size="sm" variant="ghost" disabled={!canEdit || locked || archived} onClick={() => onDuplicate(resource)}><Copy />{t('adm2.views.act.duplicate')}</Button>
-        <Button size="sm" variant="ghost" className="text-error hover:text-error" disabled={!canEdit || locked || archived} onClick={() => onArchive(resource)}><Archive />{t('adm2.views.act.archive')}</Button>
+        <Button size="sm" variant="ghost" className="text-error-text hover:text-error-text" disabled={!canEdit || locked || archived} onClick={() => onArchive(resource)}><Archive />{t('adm2.views.act.archive')}</Button>
       </footer>
     </div>
   );

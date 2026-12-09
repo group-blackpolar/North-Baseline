@@ -183,7 +183,7 @@ export function ImportWizard({ organizationId, open, onOpenChange, initialDatase
           <button type="button" aria-label={t('common.close')} onClick={() => void cancel()} className="rounded-md p-1 text-text-muted hover:bg-surface-hover hover:text-text"><X className="size-4" /></button>
         </header>
 
-        {error ? <p role="alert" className="flex items-start gap-2 rounded-lg border border-error/40 bg-error/5 px-3 py-2 text-xs text-error"><WarningCircle className="mt-px size-4 shrink-0" aria-hidden="true" /><span className="min-w-0 break-words">{error}</span></p> : null}
+        {error ? <p role="alert" className="flex items-start gap-2 rounded-lg border border-error/40 bg-error/5 px-3 py-2 text-xs text-error-text"><WarningCircle className="mt-px size-4 shrink-0" aria-hidden="true" /><span className="min-w-0 break-words">{error}</span></p> : null}
 
         {step === 'dataset' ? (
           <div className="space-y-3">
@@ -212,7 +212,7 @@ export function ImportWizard({ organizationId, open, onOpenChange, initialDatase
                   const state = index < stageNow || (stage === 'AWAITING_UPLOAD' && uploadFraction === 1) ? 'done' : index === stageNow || (stage === 'AWAITING_UPLOAD' && uploadFraction !== null) ? 'active' : 'todo';
                   return (
                     <li key={stage} className="flex items-center gap-2">
-                      {state === 'done' ? <CheckCircle className="size-4 text-success" weight="fill" aria-hidden="true" /> : state === 'active' ? <CircleNotch className="size-4 animate-spin text-accent" aria-hidden="true" /> : <span className="size-4 rounded-full border border-border" aria-hidden="true" />}
+                      {state === 'done' ? <CheckCircle className="size-4 text-success-text" weight="fill" aria-hidden="true" /> : state === 'active' ? <CircleNotch className="size-4 animate-spin text-accent" aria-hidden="true" /> : <span className="size-4 rounded-full border border-border" aria-hidden="true" />}
                       <span className={cn(state === 'todo' && 'text-text-muted')}>{stageLabel(stage)}{stage === 'AWAITING_UPLOAD' && uploadFraction !== null && uploadFraction < 1 ? ` · ${Math.round(uploadFraction * 100)}%${partInfo ? ` · ${t('imp.part', { done: partInfo.done, total: partInfo.total })}` : ''}` : ''}</span>
                     </li>
                   );
@@ -240,7 +240,7 @@ export function ImportWizard({ organizationId, open, onOpenChange, initialDatase
                             {draft.fieldId ? <option value="MAP">{t('imp.action.map')}</option> : null}<option value="CREATE">{t('imp.action.create')}</option><option value="IGNORE">{t('imp.action.ignore')}</option>
                           </select>
                         </td>
-                        <td className="border-b border-border/60 px-2 py-1.5"><input aria-label={t('imp.col.key')} aria-invalid={Boolean(issue)} value={draft.key} disabled={draft.action !== 'CREATE'} onChange={(event) => update(draft.ordinal, { key: event.target.value })} className={cn(select, 'w-44 font-mono', issue && 'border-error')} />{issue ? <span className="mt-0.5 block text-[10px] text-error">{t(`imp.issue.${issue.code}` as 'imp.issue.KEY_INVALID')}</span> : null}</td>
+                        <td className="border-b border-border/60 px-2 py-1.5"><input aria-label={t('imp.col.key')} aria-invalid={Boolean(issue)} value={draft.key} disabled={draft.action !== 'CREATE'} onChange={(event) => update(draft.ordinal, { key: event.target.value })} className={cn(select, 'w-44 font-mono', issue && 'border-error')} />{issue ? <span className="mt-0.5 block text-[10px] text-error-text">{t(`imp.issue.${issue.code}` as 'imp.issue.KEY_INVALID')}</span> : null}</td>
                         <td className="border-b border-border/60 px-2 py-1.5"><select aria-label={t('imp.col.type')} value={draft.type} disabled={draft.action !== 'CREATE'} onChange={(event) => update(draft.ordinal, { type: event.target.value as FieldType })} className={select}>{FIELD_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}</select></td>
                         <td className="border-b border-border/60 px-2 py-1.5 tabular-nums text-text-muted">{number.format(draft.nonEmptyCount)}</td>
                       </tr>
@@ -276,7 +276,7 @@ export function ImportWizard({ organizationId, open, onOpenChange, initialDatase
           <div className="space-y-3 text-center">
             {job?.status === 'SUCCEEDED' ? (
               <>
-                <CheckCircle className="mx-auto size-10 text-success" weight="fill" aria-hidden="true" />
+                <CheckCircle className="mx-auto size-10 text-success-text" weight="fill" aria-hidden="true" />
                 <p className="text-sm font-medium text-text">{t('imp.done')}</p>
                 {rows !== null ? <p className="text-xs text-text-secondary">{t('imp.rows', { n: number.format(rows) })}</p> : null}
                 <Button variant="accent" onClick={() => onOpenChange(false)}>{t('imp.close')}</Button>

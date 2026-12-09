@@ -69,7 +69,7 @@ export function ConflictDialog({ open, onClose }: { open: boolean; onClose: () =
           <Button size="sm" variant="ghost" onClick={download}><DownloadSimple aria-hidden="true" />{t('st.conflict.download')}</Button>
         </div>
       ) : null}
-      {error ? <p role="alert" className="mt-2 text-xs text-error">{error}</p> : null}
+      {error ? <p role="alert" className="mt-2 text-xs text-error-text">{error}</p> : null}
     </Dialog>
   );
 }

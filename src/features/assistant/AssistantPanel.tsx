@@ -54,7 +54,7 @@ function ToolLine({ step }: { step: ToolStep }) {
   const key = step.status === 'running' ? 'assistant.tool.running' : step.status === 'done' ? 'assistant.tool.done' : 'assistant.tool.failed';
   return (
     <li className="flex items-center gap-1.5 text-[12px] text-text-muted">
-      {step.status === 'running' ? <CircleNotch className="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : step.status === 'done' ? <CheckCircle className="size-3.5 text-success" aria-hidden="true" /> : <WarningCircle className="size-3.5 text-warning" aria-hidden="true" />}
+      {step.status === 'running' ? <CircleNotch className="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : step.status === 'done' ? <CheckCircle className="size-3.5 text-success-text" aria-hidden="true" /> : <WarningCircle className="size-3.5 text-warning-text" aria-hidden="true" />}
       {t(key, { what })}
     </li>
   );
@@ -69,7 +69,7 @@ function ActionCardView({ card, onDecide }: { card: ActionCard; onDecide: (id: s
       <p className="text-[11px] font-semibold uppercase tracking-wide text-text-muted">{t('assistant.action.title')}</p>
       <p className="mt-1 text-text">{TOOL_ACTION[card.toolName] ? t(TOOL_ACTION[card.toolName]!, { name: card.input.name ?? '', parent: card.input.categorySlug ?? '' }) : card.summary}</p>
       {settled ? (
-        <p role="status" className={cn('mt-2 text-[12px]', card.status === 'confirmed' ? 'text-success' : card.status === 'confirming' ? 'text-text-muted' : 'text-text-secondary')}>{t(`assistant.action.${card.status}` as keyof Dictionary)}</p>
+        <p role="status" className={cn('mt-2 text-[12px]', card.status === 'confirmed' ? 'text-success-text' : card.status === 'confirming' ? 'text-text-muted' : 'text-text-secondary')}>{t(`assistant.action.${card.status}` as keyof Dictionary)}</p>
       ) : (
         <div className="mt-2 flex gap-2">
           <Button size="sm" variant="primary" onClick={() => onDecide(card.id, true)}>{t('assistant.action.confirm')}</Button>
@@ -183,7 +183,7 @@ export function AssistantPanel({ variant = 'compact', onClose, autoFocus = true 
         {state.actions.map((card) => <ActionCardView key={card.id} card={card} onDecide={(id, accept) => void decide(id, accept)} />)}
         {failure && (
           <div role="alert" className="flex items-start gap-2 rounded-xl border border-border bg-surface p-3 text-[13px] text-text-secondary">
-            <WarningCircle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
+            <WarningCircle className="mt-0.5 size-4 shrink-0 text-warning-text" aria-hidden="true" />
             <div className="min-w-0 flex-1">
               <p>{t(`assistant.error.${errorKind(failure)}` as keyof Dictionary)}</p>
               {errorKind(failure) !== 'unavailable' && errorKind(failure) !== 'forbidden' && (
@@ -208,7 +208,7 @@ export function AssistantPanel({ variant = 'compact', onClose, autoFocus = true 
             <IconButton label={t('assistant.send')} icon={<ArrowUp weight="bold" />} size="icon-sm" variant="accent" type="submit" disabled={!draft.trim() || draft.length > MAX_CHARS} />
           )}
         </div>
-        {draft.length > MAX_CHARS - 1_000 && <p role="status" className={cn('mt-1 text-[11px]', draft.length > MAX_CHARS ? 'text-error' : 'text-text-muted')}>{t('assistant.remaining', { n: MAX_CHARS - draft.length })}</p>}
+        {draft.length > MAX_CHARS - 1_000 && <p role="status" className={cn('mt-1 text-[11px]', draft.length > MAX_CHARS ? 'text-error-text' : 'text-text-muted')}>{t('assistant.remaining', { n: MAX_CHARS - draft.length })}</p>}
         {ui.pageLabel ? (
           <label className="mt-2 flex cursor-pointer items-start gap-2 text-[12px] text-text-secondary">
             <input type="checkbox" className="mt-0.5 size-4" checked={ui.share} onChange={(event) => ui.setShare(event.target.checked)} />

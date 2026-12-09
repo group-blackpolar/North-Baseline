@@ -62,7 +62,7 @@ export function AuidPanel({ userId, canManage }: { userId: string; canManage: bo
     <div className="space-y-2 rounded-md border border-border p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0"><p className="ui-label">{t('adm.auid.title')}</p><p className="text-xs text-text-secondary">{t('adm.auid.hint')}</p></div>
-        {state.status === 'ready' && <span className={info?.configured ? 'text-xs text-success' : 'text-xs text-text-muted'}>{info?.configured ? t('adm.auid.configured') : t('adm.auid.missing')}</span>}
+        {state.status === 'ready' && <span className={info?.configured ? 'text-xs text-success-text' : 'text-xs text-text-muted'}>{info?.configured ? t('adm.auid.configured') : t('adm.auid.missing')}</span>}
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <code className="min-w-0 flex-1 truncate rounded-md bg-surface-hover px-2 py-1.5 font-mono text-sm" aria-label="AUID">{shown ?? '••••••••••••••••••••'}</code>
@@ -77,8 +77,8 @@ export function AuidPanel({ userId, canManage }: { userId: string; canManage: bo
         {canManage && <Button size="sm" variant="outline" disabled={state.status !== 'ready' || info?.encryptionAvailable === false} onClick={() => setMode('regenerate')}><ArrowsClockwise className="size-4" />{t('adm.auid.regenerate')}</Button>}
       </div>
       {legacy && <div role="note" className="rounded-md bg-surface-hover px-2 py-1.5 text-xs text-text-secondary"><p className="font-medium text-text">{t('adm.auid.legacyTitle')}</p><p>{t('adm.auid.legacyBody')}</p></div>}
-      {canManage && info && !info.encryptionAvailable && <p role="alert" className="text-xs text-warning">{t('adm.auid.unavailable')}</p>}
-      {shown && fresh && <p role="status" className="text-xs text-warning">{t('adm.auid.once')}</p>}
+      {canManage && info && !info.encryptionAvailable && <p role="alert" className="text-xs text-warning-text">{t('adm.auid.unavailable')}</p>}
+      {shown && fresh && <p role="status" className="text-xs text-warning-text">{t('adm.auid.once')}</p>}
       <ConfirmDialog open={mode !== null} destructive={mode === 'regenerate'} busy={busy} disabled={!password}
         title={mode === 'reveal' ? t('adm.auid.revealTitle') : t('adm.auid.confirmTitle')}
         description={mode === 'reveal' ? t('adm.auid.revealBody') : t('adm.auid.confirmBody')}

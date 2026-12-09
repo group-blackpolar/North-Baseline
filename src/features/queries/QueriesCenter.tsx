@@ -241,13 +241,13 @@ function DependenciesTab({ organizationId }: { organizationId: string }) {
         {scan.status === 'idle' ? <p className="text-xs text-text-secondary">{t('adm2.q.deps.idle')}</p> : null}
         {report ? (
           <div className="space-y-4">
-            {scan.failed > 0 ? <p role="status" className="text-xs text-warning">{t('adm2.q.deps.partial', { count: scan.failed })}</p> : null}
+            {scan.failed > 0 ? <p role="status" className="text-xs text-warning-text">{t('adm2.q.deps.partial', { count: scan.failed })}</p> : null}
             {report.broken.length > 0 ? (
               <section aria-label={t('adm2.q.deps.broken')} className="space-y-1.5">
-                <h3 className="flex items-center gap-1.5 text-xs font-semibold text-error"><Warning className="size-3.5" />{t('adm2.q.deps.broken')} ({report.broken.length})</h3>
+                <h3 className="flex items-center gap-1.5 text-xs font-semibold text-error-text"><Warning className="size-3.5" />{t('adm2.q.deps.broken')} ({report.broken.length})</h3>
                 <ul className="space-y-1">{report.broken.map((item) => <li key={`${item.panel.id}:${item.ref.datasetId}`} className="rounded-lg border border-error/30 bg-error/5 px-3 py-1.5 text-xs"><span className="font-medium">{localName(item.panel.name, locale)}</span> → <span className="mono-data">{item.ref.datasetId}</span> <Status tone="error">{item.reason === 'MISSING' ? t('adm2.q.deps.missing') : t('adm2.q.deps.archivedDataset')}</Status></li>)}</ul>
               </section>
-            ) : <p className="text-xs text-success">{t('adm2.q.deps.noBroken')}</p>}
+            ) : <p className="text-xs text-success-text">{t('adm2.q.deps.noBroken')}</p>}
 
             <section aria-label={t('adm2.q.deps.map')} className="space-y-1.5">
               <h3 className="ui-label">{t('adm2.q.deps.map')}</h3>

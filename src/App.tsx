@@ -567,7 +567,7 @@ function TermsAcceptance({
         <p className="text-sm text-text-secondary">
           {t('terms.version') || 'Versión vigente:'} {version}
         </p>
-        {error && <p className="text-sm text-error">{error}</p>}
+        {error && <p className="text-sm text-error-text">{error}</p>}
         <button
           type="button"
           onClick={() => void handleAccept()}

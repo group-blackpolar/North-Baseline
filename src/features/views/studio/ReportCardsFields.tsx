@@ -39,7 +39,7 @@ export function ReportCardsFields({ component, sectionId, locale }: { component:
           <div className="flex gap-1.5">
             <Button size="sm" variant="ghost" aria-label={t('st.rc.up')} disabled={index === 0} onClick={() => move(index, -1)}><ArrowUp className="size-3.5" /></Button>
             <Button size="sm" variant="ghost" aria-label={t('st.rc.down')} disabled={index === items.length - 1} onClick={() => move(index, 1)}><ArrowDown className="size-3.5" /></Button>
-            <Button size="sm" variant="ghost" className="ml-auto text-error" aria-label={t('st.rc.remove')} disabled={items.length <= 1} onClick={() => set(items.filter((_, i) => i !== index))}><Trash className="size-3.5" /></Button>
+            <Button size="sm" variant="ghost" className="ml-auto text-error-text" aria-label={t('st.rc.remove')} disabled={items.length <= 1} onClick={() => set(items.filter((_, i) => i !== index))}><Trash className="size-3.5" /></Button>
           </div>
         </fieldset>
       ))}

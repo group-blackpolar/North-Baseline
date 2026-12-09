@@ -131,10 +131,10 @@ export function QueryExplorer({ organizationId, initialDatasetId }: { organizati
             {activeDatasets.map((dataset) => <option key={dataset.id} value={dataset.id}>{localName(dataset.name, locale)}</option>)}
           </select>
         </label>
-        {datasets.status === 'error' ? <p role="alert" className="text-xs text-error">{datasets.error}</p> : null}
+        {datasets.status === 'error' ? <p role="alert" className="text-xs text-error-text">{datasets.error}</p> : null}
 
         {datasetId && fieldsResource.status === 'loading' ? <p className="text-xs text-text-muted">{t('admin.loading')}</p> : null}
-        {datasetId && fieldsResource.status === 'error' ? <p role="alert" className="text-xs text-error">{fieldsResource.error}</p> : null}
+        {datasetId && fieldsResource.status === 'error' ? <p role="alert" className="text-xs text-error-text">{fieldsResource.error}</p> : null}
 
         {datasetId && fields.length > 0 ? (
           <>
@@ -266,7 +266,7 @@ export function QueryExplorer({ organizationId, initialDatasetId }: { organizati
           {run.status === 'idle' ? (
             <EmptyState icon={Table} title={datasetId ? t('adm2.q.readyToRun') : t('adm2.q.pickDataset')} body={datasetId ? t('adm2.q.readyToRunBody') : t('adm2.q.pickDatasetBody')} className="py-14" />
           ) : run.status === 'error' ? (
-            <div role="alert" className="rounded-lg border border-error/40 bg-error/5 p-3 text-xs text-error">{run.message}</div>
+            <div role="alert" className="rounded-lg border border-error/40 bg-error/5 p-3 text-xs text-error-text">{run.message}</div>
           ) : (
             <div className="space-y-3">
               <SectionTabs

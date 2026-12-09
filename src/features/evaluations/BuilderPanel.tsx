@@ -49,7 +49,7 @@ export function BuilderPanel({ organizationId, kind, can }: { organizationId: st
         {can.create ? <Button variant="accent" onClick={() => { setCreatingIn(null); setCreating(true); }}><Plus className="size-4" aria-hidden />{t('ev.builder.create')}</Button> : null}
       </div>
       {kind !== 'FORM' ? <CategoryAdmin organizationId={organizationId} canManage={can.manage} /> : null}
-      {error ? <p role="alert" className="rounded-lg border border-error/40 bg-error/10 p-3 text-sm text-error">{error}</p> : null}
+      {error ? <p role="alert" className="rounded-lg border border-error/40 bg-error/10 p-3 text-sm text-error-text">{error}</p> : null}
       {rows.status === 'loading' ? <Skeleton className="h-28 w-full rounded-xl" />
         : list.length === 0 ? <EmptyState icon={ClipboardText} title={t('ev.builder.none')} body={t('ev.builder.noneHint')} />
         : <div className="space-y-5">{groups.map((group) => (

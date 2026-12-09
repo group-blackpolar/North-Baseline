@@ -74,7 +74,7 @@ function ResultState({ result, children }: { result: AnalyticsResult; children: 
 
 const KPI_VARIANT = {
   default: 'text-text', primary: 'text-accent', secondary: 'text-text-secondary', muted: 'text-text-muted',
-  success: 'text-success', warning: 'text-warning', danger: 'text-error',
+  success: 'text-success-text', warning: 'text-warning-text', danger: 'text-error-text',
 } as const;
 
 export function AnalyticsKpi({ result, field, label, format, variant = 'default' }: { result: AnalyticsResult; field: string; label: string; format?: (value: AnalyticsValue) => string; variant?: keyof typeof KPI_VARIANT }) {

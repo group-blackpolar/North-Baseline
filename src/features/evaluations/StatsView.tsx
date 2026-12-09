@@ -70,7 +70,7 @@ export function StatsView({ organizationId, evaluationId }: { organizationId: st
                   <p className="text-xs text-text-muted">{t('ev.stats.questionMeta', { correct: q.correct, incorrect: q.incorrect, omitted: q.omitted, timedOut: q.timedOut })}{q.category ? ` · ${q.category}` : ''}</p>
                   <ul className="space-y-1.5">{q.options.map((o) => (
                     <li key={o.id} className="flex items-center gap-2 text-sm">
-                      <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold', o.isCorrect ? 'border-success bg-success/15 text-success' : 'border-border-strong')}>{o.label}</span>
+                      <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold', o.isCorrect ? 'border-success bg-success/15 text-success-text' : 'border-border-strong')}>{o.label}</span>
                       <span className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-surface-hover" aria-hidden><span className={cn('block h-full rounded-full', o.isCorrect ? 'bg-success' : 'bg-text-muted')} style={{ width: `${q.attempts ? (o.picked * 100) / q.attempts : 0}%` }} /></span>
                       <span className="w-16 shrink-0 text-right tabular-nums text-text-secondary">{t('ev.stats.picked', { n: o.picked })}</span>
                     </li>))}</ul>

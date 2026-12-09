@@ -47,7 +47,7 @@ export function OrganizationAccessGate({
             {authenticated && initialToken && <p className="mt-3 text-xs text-text-secondary">{t('org.access.confirmation')}</p>}
             <div className="mt-3 flex gap-2"><input id="organization-invitation" value={token} onChange={(event) => setToken(event.target.value.replace(/\s/g, ''))} autoComplete="off" maxLength={128} className="min-w-0 flex-1 rounded-lg border border-border bg-background px-3 py-2 font-mono text-sm outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/25" /><button type="submit" disabled={!valid || accepting} className="flex h-10 shrink-0 items-center gap-2 rounded-lg border border-border px-3 text-sm font-medium hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-50"><Key className="size-4" />{accepting ? '…' : authenticated ? t('org.access.accept') : t('org.access.enter')}</button></div>
             {preview.preview && <p className="mt-3 text-xs text-text-secondary">{preview.preview.organization.name} — {t('auth.invitationFor')}</p>}
-            {error && <p role="alert" className="mt-3 text-sm text-error">{error}</p>}
+            {error && <p role="alert" className="mt-3 text-sm text-error-text">{error}</p>}
           </form>
         </section>
       </div>

@@ -4,7 +4,7 @@ import { useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { allDefinitions, CATEGORY_ORDER, type ComponentDefinition } from './registry';
 import { categoryLabelKey, componentHintKey, componentLabelKey } from './labels';
-import { LIBRARY_MIME } from './StudioCanvas';
+import { LIBRARY_MIME, setDraggedLibraryType } from './StudioCanvas';
 
 const ICONS: Record<string, typeof TextT> = {
   heading: TextT, richText: TextAlignLeft, card: CreditCard, link: Link, list: ListBullets, divider: Minus, metric: Gauge,
@@ -36,7 +36,8 @@ export const StudioLibrary = forwardRef<LibraryHandle, { onAdd: (type: string) =
           type="button"
           draggable={!blocked && !disabled}
           disabled={disabled || blocked}
-          onDragStart={(event) => { event.dataTransfer.setData(LIBRARY_MIME, definition.type); event.dataTransfer.effectAllowed = 'copy'; }}
+          onDragStart={(event) => { event.dataTransfer.setData(LIBRARY_MIME, definition.type); event.dataTransfer.effectAllowed = 'copy'; setDraggedLibraryType(definition.type); }}
+          onDragEnd={() => setDraggedLibraryType(null)}
           onClick={() => onAdd(definition.type)}
           title={blocked ? t('st.library.assetsBlocked') : undefined}
           className={cn(

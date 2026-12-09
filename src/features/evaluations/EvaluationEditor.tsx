@@ -37,7 +37,7 @@ export function EvaluationEditor({ organizationId, evaluationId, can, onBack }: 
     window.addEventListener(EVALUATIONS_CHANGED_EVENT, refresh);
     return () => window.removeEventListener(EVALUATIONS_CHANGED_EVENT, refresh);
   }, [commitAll, reload]);
-  if (draft.loadError) return <p role="alert" className="p-4 text-sm text-error">{draft.loadError}</p>;
+  if (draft.loadError) return <p role="alert" className="p-4 text-sm text-error-text">{draft.loadError}</p>;
   if (!view) return <Skeleton className="h-64 w-full rounded-xl" />;
   const archived = view.status === 'ARCHIVED';
   const locked = !can.update || archived;
@@ -50,10 +50,10 @@ export function EvaluationEditor({ organizationId, evaluationId, can, onBack }: 
         <Status tone={view.status === 'PUBLISHED' ? 'active' : view.status === 'ARCHIVED' ? 'neutral' : 'pending'}>{t(`ev.status.${view.status}`)}</Status>
         {view.hasUnpublishedChanges ? <Status tone="info">{t('ev.builder.unpublished')}</Status> : null}
         <span role="status" className="inline-flex items-center gap-1 text-xs text-text-muted">
-          {draft.state === 'saving' ? <><span className="size-2 animate-pulse rounded-full bg-accent" aria-hidden />{t('ev.builder.saving')}</> : draft.state === 'error' ? <><WarningCircle className="size-4 text-error" aria-hidden />{t('ev.builder.saveError')}</> : <><CheckCircle className="size-4" aria-hidden />{t('ev.builder.saved')}</>}
+          {draft.state === 'saving' ? <><span className="size-2 animate-pulse rounded-full bg-accent" aria-hidden />{t('ev.builder.saving')}</> : draft.state === 'error' ? <><WarningCircle className="size-4 text-error-text" aria-hidden />{t('ev.builder.saveError')}</> : <><CheckCircle className="size-4" aria-hidden />{t('ev.builder.saved')}</>}
         </span>
       </header>
-      {draft.error ? <p role="alert" className="rounded-lg border border-error/40 bg-error/10 p-3 text-sm text-error">{draft.error}</p> : null}
+      {draft.error ? <p role="alert" className="rounded-lg border border-error/40 bg-error/10 p-3 text-sm text-error-text">{draft.error}</p> : null}
       {archived ? <p className="rounded-lg border border-border bg-surface p-3 text-sm text-text-secondary">{t('ev.builder.archivedNote')}</p> : null}
 
       <div role="tablist" aria-label={t('ev.builder.sections')} className="flex gap-1 overflow-x-auto border-b border-border">
@@ -135,7 +135,7 @@ function SettingsTab({ organizationId, evaluationId, draft, locked }: { organiza
       <LevelsEditor levels={settings.performance.levels} disabled={locked} onChange={(levels) => patch({ performance: { levels } })} />
       <SkillsEditor skills={skills} disabled={locked} onChange={setSkills} />
       <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={settings.ai.allowedDuringAttempt} disabled={locked} onChange={(event) => patch({ ai: { allowedDuringAttempt: event.target.checked } })} /><span>{t('ev.settings.ai')}<span className="block text-xs text-text-muted">{t('ev.settings.aiHint')}</span></span></label>
-      {!locked ? <div className="flex items-center gap-3"><Button variant="accent" loading={busy} onClick={() => void save()}>{t('ev.settings.save')}</Button>{message ? <span role="status" className={cn('text-sm', message.ok ? 'text-success' : 'text-error')}>{message.text}</span> : null}</div> : null}
+      {!locked ? <div className="flex items-center gap-3"><Button variant="accent" loading={busy} onClick={() => void save()}>{t('ev.settings.save')}</Button>{message ? <span role="status" className={cn('text-sm', message.ok ? 'text-success-text' : 'text-error-text')}>{message.text}</span> : null}</div> : null}
     </div>
   );
 }
@@ -180,7 +180,7 @@ function AssignmentsTab({ organizationId, evaluationId, editable }: { organizati
           <Button size="sm" variant="outline" onClick={() => add('userId')}>{t('ev.assign.addPerson')}</Button>
           <Button variant="accent" loading={busy} disabled={!valid} onClick={() => void save()}>{t('ev.assign.save')}</Button>
           {!valid ? <span className="text-xs text-text-muted">{t('ev.assign.invalid')}</span> : null}
-          {message ? <span role="status" className={cn('text-sm', message.ok ? 'text-success' : 'text-error')}>{message.text}</span> : null}
+          {message ? <span role="status" className={cn('text-sm', message.ok ? 'text-success-text' : 'text-error-text')}>{message.text}</span> : null}
         </div>
       ) : null}
     </div>
@@ -212,11 +212,11 @@ function PublishTab({ organizationId, evaluationId, draft, canPublish }: { organ
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="outline" loading={busy} onClick={() => void check()}>{t('ev.publish.check')}</Button>
         {canPublish ? <Button variant="accent" loading={busy} onClick={() => void publish()}><CloudArrowUp className="size-4" aria-hidden />{t('ev.publish.publish')}</Button> : null}
-        {message ? <span role="status" className={cn('text-sm', message.ok ? 'text-success' : 'text-error')}>{message.text}</span> : null}
+        {message ? <span role="status" className={cn('text-sm', message.ok ? 'text-success-text' : 'text-error-text')}>{message.text}</span> : null}
       </div>
       <p className="text-xs text-text-muted">{t('ev.publish.hint')}</p>
-      {issues ? (issues.length === 0 ? <p className="flex items-center gap-2 text-sm text-success"><CheckCircle className="size-4" aria-hidden />{t('ev.publish.ready')}</p>
-        : <ul className="space-y-1.5" aria-label={t('ev.publish.issues')}>{issues.map((issue, i) => <li key={i} className="flex items-start gap-2 text-sm text-warning"><WarningCircle className="mt-0.5 size-4 shrink-0" aria-hidden /><span><strong className="font-medium">{where(issue.path)}</strong> — {ISSUES.has(issue.code) ? t(`ev.issue.${issue.code}` as 'ev.issue.EVALUATION_NO_QUESTIONS') : issue.message}</span></li>)}</ul>) : null}
+      {issues ? (issues.length === 0 ? <p className="flex items-center gap-2 text-sm text-success-text"><CheckCircle className="size-4" aria-hidden />{t('ev.publish.ready')}</p>
+        : <ul className="space-y-1.5" aria-label={t('ev.publish.issues')}>{issues.map((issue, i) => <li key={i} className="flex items-start gap-2 text-sm text-warning-text"><WarningCircle className="mt-0.5 size-4 shrink-0" aria-hidden /><span><strong className="font-medium">{where(issue.path)}</strong> — {ISSUES.has(issue.code) ? t(`ev.issue.${issue.code}` as 'ev.issue.EVALUATION_NO_QUESTIONS') : issue.message}</span></li>)}</ul>) : null}
       <section aria-label={t('ev.publish.versions')} className="space-y-2">
         <h3 className="ui-label">{t('ev.publish.versions')}</h3>
         {(versions.data ?? []).length === 0 ? <p className="text-sm text-text-muted">{t('ev.publish.noVersions')}</p> : (

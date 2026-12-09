@@ -114,7 +114,7 @@ export function ImageEditor({ file, aspects, backLabel, onBack, onConfirm, class
     <div className={cn('flex min-h-0 flex-1 flex-col gap-3', className)}>
       <div className="grid min-h-40 flex-1 place-items-center rounded-xl bg-surface-hover p-2">
         {failed ? (
-          <p role="alert" className="text-sm text-error">{t('media.err.decode')}</p>
+          <p role="alert" className="text-sm text-error-text">{t('media.err.decode')}</p>
         ) : !work ? (
           <CircleNotch className="size-5 animate-spin text-text-muted" aria-label={t('media.cam.starting')} />
         ) : (

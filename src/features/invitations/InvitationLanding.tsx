@@ -66,7 +66,7 @@ export function InvitationLanding({ token, user, onSignIn, onLogout }: { token: 
 
         {state.status === 'invalid' ? (
           <div className="space-y-4 text-center" role="alert">
-            <WarningCircle className="mx-auto size-10 text-error" aria-hidden="true" />
+            <WarningCircle className="mx-auto size-10 text-error-text" aria-hidden="true" />
             <h1 className="font-display text-lg font-semibold">{t('inv.invalidTitle')}</h1>
             <p className="text-sm text-text-secondary">{t('inv.invalidBody')}</p>
             <Button variant="primary" className="w-full" onClick={goHome}>{t('inv.goHome')}</Button>
@@ -95,7 +95,7 @@ export function InvitationLanding({ token, user, onSignIn, onLogout }: { token: 
               ) : user ? (
                 <div className="space-y-3">
                   <p className="text-sm text-text-secondary">{t('inv.acceptBody', { name: preview.organization.name })}</p>
-                  {error ? <p role="alert" className="text-sm text-error">{error}</p> : null}
+                  {error ? <p role="alert" className="text-sm text-error-text">{error}</p> : null}
                   <Button variant="accent" className="w-full" loading={busy} onClick={() => void accept(preview.organization.slug)}>{t('inv.accept')}</Button>
                 </div>
               ) : preview.accountExists ? (
@@ -116,7 +116,7 @@ export function InvitationLanding({ token, user, onSignIn, onLogout }: { token: 
                     </span>
                     <span className="mt-1 block text-[0.7rem] font-normal text-text-muted">{t('inv.passwordHint', { n: MIN_PASSWORD })}</span>
                   </label>
-                  {error ? <p role="alert" className="text-sm text-error">{error}</p> : null}
+                  {error ? <p role="alert" className="text-sm text-error-text">{error}</p> : null}
                   <Button type="submit" variant="accent" className="w-full" loading={busy}>{t('inv.createAndJoin')}</Button>
                 </form>
               ) : (

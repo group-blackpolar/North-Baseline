@@ -1,17 +1,20 @@
 import { useState } from 'react';
-import { Copy, CursorClick, Plus, Trash, WarningCircle } from '@phosphor-icons/react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Copy, CursorClick, Minus, Plus, Trash, WarningCircle } from '@phosphor-icons/react';
+import { IconButton } from '@/components/ui/icon-button';
+import { growBy, nudge } from './grid';
 import { Button } from '@/components/ui/button';
 import { useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { RichTextFields } from '../InspectorRichTextFields';
-import { ListFields } from '../InspectorListFields';
+import { DefinitionListFields, ListFields } from '../InspectorListFields';
 import { TableFields } from '../InspectorTableFields';
 import { DataTab } from './DataTab';
-import { findComponent, setComponentBinding, setComponentCell, setComponentProps, removeComponent, duplicateComponent, removeSection, duplicateSection, setSectionLayout, setSectionName, type Component } from './documentOps';
+import { findComponent, placementStatus, setComponentBinding, setComponentCell, setComponentProps, removeComponent, duplicateComponent, removeSection, duplicateSection, setSectionLayout, setSectionName, type Component } from './documentOps';
 import { ColorField, Group, NumberField, SegmentedField, SelectField, SliderField, TextField, ToggleField } from './fields';
 import { ANALYTICS_TYPES, DATA_BINDING_KEY, definitionOf } from './registry';
 import { HeroFields, ReportCardsFields } from './ReportCardsFields';
 import { LinkCardsFields } from './LinkCardsFields';
+import { PanelGroupFields } from './PanelGroupFields';
 import { VisibilityFields } from './VisibilityFields';
 import { AnalyticsFields, SlotBindings, useSlotColumns } from './AnalyticsInspector';
 import { componentLabelKey } from './labels';
@@ -57,7 +60,7 @@ export function StudioInspector({ panelId, bindings, onBindingsChanged, issues, 
         <div className="border-b border-border px-3 pb-0 pt-3">
           <div className="flex items-center justify-between gap-2">
             <h2 className="truncate font-display text-sm font-semibold text-text">{t(componentLabelKey(found.component.type))}</h2>
-            {mine.some((issue) => issue.severity === 'error') ? <WarningCircle className="size-4 shrink-0 text-error" aria-label={t('st.inspector.hasIssues')} /> : null}
+            {mine.some((issue) => issue.severity === 'error') ? <WarningCircle className="size-4 shrink-0 text-error-text" aria-label={t('st.inspector.hasIssues')} /> : null}
           </div>
           <div role="tablist" aria-label={t('st.inspector.title')} className="-mb-px mt-2 flex gap-0.5 overflow-x-auto">
             {visible.map((item) => (
@@ -77,7 +80,7 @@ export function StudioInspector({ panelId, bindings, onBindingsChanged, issues, 
         <div id="insp-panel" role="tabpanel" aria-labelledby={`insp-tab-${current}`} className="min-h-0 flex-1 space-y-4 overflow-y-auto p-3" key={`${found.component.id}:${current}`}>
           {mine.length > 0 ? (
             <ul className="space-y-1 rounded-lg border border-border bg-surface-hover/50 p-2">
-              {mine.map((issue, index) => <li key={index} className={cn('flex items-start gap-1.5 text-[11px] leading-4', issue.severity === 'error' ? 'text-error' : 'text-warning')}><WarningCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />{issue.message}</li>)}
+              {mine.map((issue, index) => <li key={index} className={cn('flex items-start gap-1.5 text-[11px] leading-4', issue.severity === 'error' ? 'text-error-text' : 'text-warning-text')}><WarningCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />{issue.message}</li>)}
             </ul>
           ) : null}
           {current === 'general' ? <GeneralTab component={found.component} sectionId={found.section.id} bindings={bindings} /> : null}
@@ -116,7 +119,7 @@ function SectionPanel({ sectionId, onOpenLibrary }: { sectionId: string; onOpenL
       <div className="flex flex-wrap gap-2">
         <Button size="sm" variant="outline" onClick={() => onOpenLibrary(sectionId)}><Plus aria-hidden="true" />{t('st.section.addComponent')}</Button>
         <Button size="sm" variant="outline" onClick={() => { const doc = getDocument(); const next = doc ? duplicateSection(doc, sectionId) : null; if (next) { commit(next.doc); selectSection(next.sectionId); } }}><Copy aria-hidden="true" />{t('st.section.duplicate')}</Button>
-        <Button size="sm" variant="outline" className="text-error" onClick={() => edit((doc) => removeSection(doc, sectionId))}><Trash aria-hidden="true" />{t('st.section.remove')}</Button>
+        <Button size="sm" variant="outline" className="text-error-text" onClick={() => edit((doc) => removeSection(doc, sectionId))}><Trash aria-hidden="true" />{t('st.section.remove')}</Button>
       </div>
     </div>
   );
@@ -124,7 +127,8 @@ function SectionPanel({ sectionId, onOpenLibrary }: { sectionId: string; onOpenL
 
 function GeneralTab({ component, sectionId, bindings }: { component: Component; sectionId: string; bindings: ReadonlyArray<PanelBinding> }) {
   const { t, locale } = useI18n();
-  const { updateComponentProps, edit, device, epoch, organizationId } = useViewsEditor();
+  const { updateComponentProps, edit, device, epoch, organizationId, getDocument } = useViewsEditor();
+  const [blocked, setBlocked] = useState(false);
   const columnsBySlot = useSlotColumns(organizationId, component, bindings);
   const analytics = ANALYTICS_TYPES.has(component.type) || component.type === 'filter_bar';
   const set = (patch: Record<string, unknown>) => updateComponentProps(sectionId, component.id, patch);
@@ -135,6 +139,15 @@ function GeneralTab({ component, sectionId, bindings }: { component: Component; 
   };
   const localizedField = (key: string, label: string, max = 500) => <TextField label={label} value={text(component.props[key], locale)} onChange={(value) => setLocalized(key, value)} maxLength={max} />;
   const cell = component.layout[device];
+  // A rejected move (it would overlap something and make the page longer) must say so: on touch there is no ghost to show it.
+  const apply = (next: typeof cell, key: string) => {
+    const doc = getDocument();
+    const rejected = !doc || placementStatus(doc, component.id, device, next) === 'rejected';
+    setBlocked(rejected);
+    if (!rejected) edit((current) => setComponentCell(current, component.id, device, next), { key });
+  };
+  const move = (dx: number, dy: number) => apply(nudge(cell, dx, dy), `cell:${component.id}:nudge`);
+  const grow = (dw: number, dh: number) => apply(growBy(cell, dw, dh), `cell:${component.id}:grow`);
   const place = (patch: Partial<typeof cell>) => edit((doc) => setComponentCell(doc, component.id, device, { ...cell, ...patch }), { key: `cell:${component.id}:${device}` });
   const href = String(component.props.href ?? '');
   const embedUrl = String(component.props.url ?? '');
@@ -148,7 +161,7 @@ function GeneralTab({ component, sectionId, bindings }: { component: Component; 
           <>
             {localizedField('label', t('st.prop.label'))}
             <TextField label={t('st.prop.href')} value={href} onChange={(value) => set({ href: value })} placeholder="https://" mono />
-            {href && !isHttpOrMail(href) ? <p role="alert" className="text-[11px] text-error">{t('st.prop.hrefInvalid')}</p> : null}
+            {href && !isHttpOrMail(href) ? <p role="alert" className="text-[11px] text-error-text">{t('st.prop.hrefInvalid')}</p> : null}
           </>
         ) : null}
         {component.type === 'metric' ? (
@@ -166,9 +179,11 @@ function GeneralTab({ component, sectionId, bindings }: { component: Component; 
           </>
         ) : null}
         {component.type === 'hero' ? <HeroFields component={component} sectionId={sectionId} locale={locale} labels={{ eyebrow: t('st.hero.eyebrow'), title: t('st.prop.title'), body: t('st.prop.body'), centered: t('st.hero.centered'), brand: t('st.hero.brand') }} /> : null}
+        {component.type === 'panel_group' ? <PanelGroupFields key={`${component.id}:${epoch}`} component={component} sectionId={sectionId} locale={locale} /> : null}
         {component.type === 'link_cards' ? <LinkCardsFields key={`${component.id}:${epoch}`} component={component} sectionId={sectionId} locale={locale} /> : null}
         {component.type === 'report_cards' ? <ReportCardsFields key={`${component.id}:${epoch}`} component={component} sectionId={sectionId} locale={locale} /> : null}
         {component.type === 'rich_text' ? <RichTextFields key={`${component.id}:${epoch}`} component={component} sectionId={sectionId} locale={locale} /> : null}
+        {component.type === 'definition_list' ? <DefinitionListFields key={`${component.id}:${epoch}`} component={component} sectionId={sectionId} locale={locale} /> : null}
         {component.type === 'list' ? <ListFields key={`${component.id}:${epoch}`} component={component} sectionId={sectionId} locale={locale} /> : null}
         {component.type === 'table' ? <TableFields key={`${component.id}:${epoch}`} component={component} sectionId={sectionId} /> : null}
         {['divider'].includes(component.type) ? <p className="text-xs text-text-muted">{t('st.prop.noContent')}</p> : null}
@@ -181,6 +196,18 @@ function GeneralTab({ component, sectionId, bindings }: { component: Component; 
           <NumberField label={t('st.layout.w')} value={cell.w} min={1} max={12} suffix={t('st.layout.cols')} onChange={(value) => place({ w: value })} />
           <NumberField label={t('st.layout.h')} value={cell.h} min={1} max={100} suffix={t('st.layout.rows')} onChange={(value) => place({ h: value })} />
         </div>
+        {/* Move and resize by buttons: the same result as drag, for touch screens and anyone who cannot drag (one cell per press). */}
+        <div role="group" aria-label={t('st.nudge.title')} className="grid grid-cols-4 gap-1">
+          <IconButton label={t('st.nudge.left')} icon={<ArrowLeft />} onClick={() => move(-1, 0)} className="max-md:size-11" />
+          <IconButton label={t('st.nudge.right')} icon={<ArrowRight />} onClick={() => move(1, 0)} className="max-md:size-11" />
+          <IconButton label={t('st.nudge.up')} icon={<ArrowUp />} onClick={() => move(0, -1)} className="max-md:size-11" />
+          <IconButton label={t('st.nudge.down')} icon={<ArrowDown />} onClick={() => move(0, 1)} className="max-md:size-11" />
+          <IconButton label={t('st.nudge.narrower')} icon={<Minus />} onClick={() => grow(-1, 0)} className="max-md:size-11" />
+          <IconButton label={t('st.nudge.wider')} icon={<Plus />} onClick={() => grow(1, 0)} className="max-md:size-11" />
+          <IconButton label={t('st.nudge.shorter')} icon={<Minus />} onClick={() => grow(0, -1)} className="max-md:size-11" />
+          <IconButton label={t('st.nudge.taller')} icon={<Plus />} onClick={() => grow(0, 1)} className="max-md:size-11" />
+        </div>
+        {blocked ? <p role="status" className="text-[11px] leading-4 text-warning-text">{t('st.nudge.blocked')}</p> : null}
         {device !== 'desktop' ? (
           <Button size="sm" variant="ghost" onClick={() => edit((doc) => { const current = findComponent(doc, component.id); return current ? setComponentCell(doc, component.id, device, current.component.layout.desktop) : doc; })}>{t('st.layout.copyDesktop')}</Button>
         ) : null}
@@ -277,7 +304,7 @@ function AdvancedTab({ component }: { component: Component }) {
       <Group title={t('st.group.actions')}>
         <div className="flex flex-wrap gap-2">
           <Button size="sm" variant="outline" onClick={() => { const doc = getDocument(); const copy = doc ? duplicateComponent(doc, component.id) : null; if (copy) { commit(copy.doc); const f = findComponent(copy.doc, copy.componentId); if (f) selectComponent(f.section.id, copy.componentId); } }}><Copy aria-hidden="true" />{t('st.canvas.duplicate')}</Button>
-          <Button size="sm" variant="outline" className="text-error" onClick={() => { const doc = getDocument(); if (doc) { commit(removeComponent(doc, component.id)); clearComponentSelection(); } }}><Trash aria-hidden="true" />{t('st.canvas.remove')}</Button>
+          <Button size="sm" variant="outline" className="text-error-text" onClick={() => { const doc = getDocument(); if (doc) { commit(removeComponent(doc, component.id)); clearComponentSelection(); } }}><Trash aria-hidden="true" />{t('st.canvas.remove')}</Button>
         </div>
       </Group>
       <Group title={t('st.group.pending')}>

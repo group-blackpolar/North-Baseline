@@ -80,7 +80,7 @@ export function AddUserDialog({ open, organizationId, groups, canAssignGroups, o
             )}
           </>
         )}
-        {error && <p role="alert" className="text-xs text-error">{error}</p>}
+        {error && <p role="alert" className="text-xs text-error-text">{error}</p>}
       </div>
     </Dialog>
   );

@@ -80,7 +80,7 @@ export function KpiCardPro({ props, bindings, locales }: { props: Props; binding
             </p>
             <p className="truncate text-[length:calc(0.78rem*var(--s,1))] leading-snug text-text-secondary">{label}</p>
             {view.delta ? (
-              <p className={cn('mt-0.5 flex items-center gap-1 text-[length:calc(0.72rem*var(--s,1))] font-medium', good === null ? 'text-text-muted' : good ? 'text-success' : 'text-error')}>
+              <p className={cn('mt-0.5 flex items-center gap-1 text-[length:calc(0.72rem*var(--s,1))] font-medium', good === null ? 'text-text-muted' : good ? 'text-success-text' : 'text-error-text')}>
                 <TrendIcon className="size-3 shrink-0" weight="bold" aria-hidden="true" />
                 <span className="tabular-nums">{view.delta.percent === null ? formatValue(view.delta.absolute, 'number', locale) : `${view.delta.percent > 0 ? '+' : ''}${formatValue(view.delta.percent, 'percent', locale, 1)}`}</span>
                 <span className="truncate font-normal text-text-muted">{localizedText(comparison?.label, locales) || t('kpi.vsPrevious')}</span>
