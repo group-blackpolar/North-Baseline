@@ -91,6 +91,44 @@ export function pageWindow(page: number, pages: number, span = 2): Array<number 
 
 export const rowKeyOf = (row: AnalyticsRow, keys: string[]): string => JSON.stringify(keys.map((key) => row[key] ?? null));
 
+// ponytail: CORECROW does not say whether more rows exist, so a page that is a whole multiple of 100 (the default and every
+// published trend limit) is followed by one more request. Replace with a `hasMore` from the API if limits stop being round.
+/**
+ * Reads every page of a binding whose rows come back in a stable order. `complete: false` means rows are missing (page cap
+ * reached, or a source that ignores offsets): whatever is built from them would be cut off and must not be shown.
+ */
+export async function collectPages<R extends { rows: unknown[] }>(fetchPage: (offset: number) => Promise<R>, maxPages = 10): Promise<R & { complete: boolean }> {
+  const first = await fetchPage(0);
+  const size = first.rows.length;
+  if (size < 100 || size % 100 !== 0) return { ...first, complete: true };
+  const rows = [...first.rows];
+  for (let page = 1; page < maxPages; page += 1) {
+    const next = await fetchPage(rows.length);
+    if (next.rows.length && JSON.stringify(next.rows[0]) === JSON.stringify(first.rows[0])) break;
+    rows.push(...next.rows);
+    if (next.rows.length < size) return { ...first, rows, rowCount: rows.length, complete: true };
+  }
+  return { ...first, rows, rowCount: rows.length, complete: false };
+}
+
+export type PageFit = {
+  /** OUTER size of the scrolling box: scrollbars that appear inside it do not change it. */
+  width: number; height: number;
+  head: number; row: number; /** Grand-total row stuck to the bottom (0 without one). */ foot: number;
+  /** Narrowest the table can be, and what a horizontal scrollbar takes when the box is narrower than that. */
+  tableMinWidth: number; scrollbar: number;
+};
+
+/**
+ * Rows that fit a fixed cell. Every input is independent of how many rows are asked for: a measure that depends on the
+ * page size feeds back into it, and the table then requests two sizes in turn for ever.
+ */
+export function fitPageRows({ width, height, head, row, foot, tableMinWidth, scrollbar }: PageFit): number {
+  const BORDERS = 2;
+  const bar = tableMinWidth > width - BORDERS ? scrollbar : 0;
+  return Math.max(3, Math.floor((height - BORDERS - head - foot - bar) / row));
+}
+
 /** One ordered numeric series per row key, built only from the rows CORECROW returned. */
 export function sparklineSeries(rows: AnalyticsRow[], rowKeys: string[], categoryKey: string, valueKey: string): Map<string, number[]> {
   const buckets = new Map<string, Array<[string, number]>>();
