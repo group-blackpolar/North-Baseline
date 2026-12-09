@@ -450,8 +450,8 @@ a.np-card:active, button.np-card:active, .np-card[role="button"]:active { transf
    icon size inside it follows, so a smaller report shrinks its text and padding together and nothing has to scroll or be cut. */
 .report-scale {
   --spacing: calc(0.25rem * var(--s, 1));
-  --text-xs: calc(0.75rem * var(--s, 1));
-  --text-sm: calc(0.875rem * var(--s, 1));
+  --text-xs: max(11px, calc(0.75rem * var(--s, 1)));
+  --text-sm: max(12px, calc(0.875rem * var(--s, 1)));
   --text-base: calc(1rem * var(--s, 1));
   --text-lg: calc(1.125rem * var(--s, 1));
   --text-xl: calc(1.25rem * var(--s, 1));
@@ -459,6 +459,8 @@ a.np-card:active, button.np-card:active, .np-card[role="button"]:active { transf
   --text-3xl: calc(1.875rem * var(--s, 1));
   --text-4xl: calc(2.25rem * var(--s, 1));
 }
+
+:where(.report-scale) :where(button, [role='button']) { min-width: 24px; min-height: 24px; }
 
 /* Keyboard focus must be clearly visible (WCAG 2.4.11 / 1.4.11, 3:1). The many `focus-visible:ring-accent/40` utilities are too faint (40% accent), and Tailwind drops a global override of its ring variable, so an outline in the full accent colour is added. Unlayered and !important so it also beats `outline-none`. */
 :focus-visible { outline: 2px solid var(--color-accent) !important; outline-offset: 2px; }

@@ -67,8 +67,8 @@ function InsightCard({ rule, bindingId, locales }: { rule: Rule; bindingId: stri
         {result.status === 'error' ? <ReportError status={result.error?.status} compact /> : !result.response ? <div className="space-y-1.5" aria-busy="true"><Skeleton className="h-4 w-20" /><Skeleton className="h-3 w-32" /></div> : body ? (
           <>
             <p className="truncate text-[length:calc(0.92rem*var(--s,1))] font-semibold leading-tight text-text" title={body.headline}>{body.headline}</p>
-            <p className="truncate text-[length:calc(0.72rem*var(--s,1))] font-medium text-text-secondary" title={label}>{label}</p>
-            <p className="mt-0.5 text-[length:calc(0.7rem*var(--s,1))] leading-snug text-text-muted">{body.text}</p>
+            <p className="truncate text-[length:max(11px,calc(0.72rem*var(--s,1)))] font-medium text-text-secondary" title={label}>{label}</p>
+            <p className="mt-0.5 text-[length:max(11px,calc(0.7rem*var(--s,1)))] leading-snug text-text-muted">{body.text}</p>
           </>
         ) : <p className="text-xs text-text-muted">{t('analytics.empty')}</p>}
       </div>
