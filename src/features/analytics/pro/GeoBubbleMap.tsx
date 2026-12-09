@@ -125,7 +125,7 @@ export default function GeoBubbleMap({ props, bindings, locales }: { props: Prop
               </div>
             ) : null}
           </div>
-          <ul className="flex shrink-0 flex-wrap gap-x-3 gap-y-0.5 pt-1 text-[length:calc(0.66rem*var(--s,1))] leading-tight" aria-label={t('map.legend')}>
+          <ul className="flex shrink-0 flex-wrap gap-x-3 gap-y-0.5 pt-1 text-[length:max(11px,calc(0.66rem*var(--s,1)))] leading-tight" aria-label={t('map.legend')}>
             {CONTINENT_ORDER.filter((continent) => model.byContinent.has(continent)).sort((a, b) => (model.byContinent.get(b) ?? 0) - (model.byContinent.get(a) ?? 0)).map((continent) => (
               <li key={continent} className="flex items-center gap-1.5">
                 <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ background: CONTINENT_COLOR[continent] }} />

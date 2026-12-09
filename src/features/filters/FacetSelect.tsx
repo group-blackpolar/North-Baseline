@@ -106,7 +106,7 @@ export function FacetSelect({ label, multi, selected, onChange, load, contextKey
 
   return (
     <div className="min-w-0">
-      {compact ? null : <span className="mb-1 block truncate text-[length:calc(0.7rem*var(--s,1))] font-semibold text-text-secondary">{label}</span>}
+      {compact ? null : <span className="mb-1 block truncate text-[length:max(11px,calc(0.7rem*var(--s,1)))] font-semibold text-text-secondary">{label}</span>}
       <button
         ref={anchorRef}
         type="button"
@@ -122,7 +122,7 @@ export function FacetSelect({ label, multi, selected, onChange, load, contextKey
           open && 'border-accent',
         )}
       >
-        {compact ? <span className="flex min-w-0 flex-1 flex-col leading-tight" title={`${label}: ${summary}`}><span className="truncate text-[length:calc(0.62rem*var(--s,1))] font-medium text-text-muted">{label}</span><span className={cn('truncate text-xs', (selected.length) ? 'font-medium text-text' : 'text-text-secondary')}>{summary}</span></span> : null}
+        {compact ? <span className="flex min-w-0 flex-1 flex-col leading-tight" title={`${label}: ${summary}`}><span className="truncate text-[length:max(11px,calc(0.62rem*var(--s,1)))] font-medium text-text-muted">{label}</span><span className={cn('truncate text-xs', (selected.length) ? 'font-medium text-text' : 'text-text-secondary')}>{summary}</span></span> : null}
         {compact ? null : <span className={cn('min-w-0 flex-1 truncate', !(selected.length) && 'text-text-secondary')} title={summary}>{summary}</span>}
         <CaretDown className={cn('size-3.5 shrink-0 text-text-muted transition-transform duration-150', open && 'rotate-180')} aria-hidden="true" />
       </button>
@@ -140,12 +140,12 @@ export function FacetSelect({ label, multi, selected, onChange, load, contextKey
             />
           </label>
         </div>
-        <div className="flex items-center justify-between px-3 pt-2 pb-1 text-[length:calc(0.7rem*var(--s,1))] text-text-secondary">
+        <div className="flex items-center justify-between px-3 pt-2 pb-1 text-[length:max(11px,calc(0.7rem*var(--s,1)))] text-text-secondary">
           <span>{t('flt.existing')}</span>
           {state.total !== null ? <span className="rounded-full bg-surface-hover px-1.5 tabular-nums">{number.format(state.total)}</span> : null}
         </div>
-        {notice ? <p role="status" className="mx-3 mb-1 rounded-md border border-border bg-surface-hover px-2 py-1 text-[length:calc(0.7rem*var(--s,1))] text-text-secondary">{notice}</p> : null}
-        {selected.length >= MAX_FILTER_VALUES ? <p role="status" className="mx-3 mb-1 text-[length:calc(0.7rem*var(--s,1))] text-text-secondary">{t('flt.maxValues', { n: MAX_FILTER_VALUES })}</p> : null}
+        {notice ? <p role="status" className="mx-3 mb-1 rounded-md border border-border bg-surface-hover px-2 py-1 text-[length:max(11px,calc(0.7rem*var(--s,1)))] text-text-secondary">{notice}</p> : null}
+        {selected.length >= MAX_FILTER_VALUES ? <p role="status" className="mx-3 mb-1 text-[length:max(11px,calc(0.7rem*var(--s,1)))] text-text-secondary">{t('flt.maxValues', { n: MAX_FILTER_VALUES })}</p> : null}
         <div id={listId} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-1" aria-busy={state.status === 'loading' || state.loadingMore}>
           {state.status === 'loading' && rows.length === 0 ? (
             <div className="space-y-1.5 p-2">{[0, 1, 2, 3, 4].map((index) => <Skeleton key={index} className="h-5 w-full" />)}</div>
@@ -170,11 +170,11 @@ export function FacetSelect({ label, multi, selected, onChange, load, contextKey
                   </li>
                 );
               })}
-              {state.more ? <li ref={sentinelRef} className="p-2 text-center text-[length:calc(0.7rem*var(--s,1))] text-text-muted" aria-live="polite">{state.loadingMore ? t('flt.loadingMore') : ' '}</li> : null}
+              {state.more ? <li ref={sentinelRef} className="p-2 text-center text-[length:max(11px,calc(0.7rem*var(--s,1)))] text-text-muted" aria-live="polite">{state.loadingMore ? t('flt.loadingMore') : ' '}</li> : null}
             </ul>
           )}
         </div>
-        <div className="flex items-center justify-between gap-2 border-t border-border px-3 py-2 text-[length:calc(0.72rem*var(--s,1))]">
+        <div className="flex items-center justify-between gap-2 border-t border-border px-3 py-2 text-[length:max(11px,calc(0.72rem*var(--s,1)))]">
           <span className="text-text-secondary">{t('flt.selectedCount', { n: selected.length })}</span>
           <button type="button" disabled={selected.length === 0} className="font-medium text-accent hover:underline disabled:pointer-events-none disabled:opacity-40" onClick={() => onChange([])}>{t('flt.clearField')}</button>
         </div>

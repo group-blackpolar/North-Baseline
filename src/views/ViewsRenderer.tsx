@@ -255,7 +255,7 @@ function PublishedAnalyticsContent({ component, locales }: { component: Publishe
         return (
           <div className="flex h-full min-h-0 flex-col gap-1.5">
             <div className="flex shrink-0 items-center gap-2">
-              <button type="button" onClick={() => { source?.clearFilter?.(categoryKey, selected.find((value) => String(value) === drilled) ?? drilled); setDrilled(null); }} className="inline-flex h-6 shrink-0 items-center gap-1 rounded-md border border-border px-1.5 text-[length:calc(11px*var(--s,1))] font-medium text-text-secondary hover:bg-surface-hover hover:text-text">
+              <button type="button" onClick={() => { source?.clearFilter?.(categoryKey, selected.find((value) => String(value) === drilled) ?? drilled); setDrilled(null); }} className="inline-flex h-6 shrink-0 items-center gap-1 rounded-md border border-border px-1.5 text-[length:max(11px,calc(11px*var(--s,1)))] font-medium text-text-secondary hover:bg-surface-hover hover:text-text">
                 <CaretLeft className="size-3" aria-hidden="true" />{t('panel.drillBack')}
               </button>
               <h3 className="min-w-0 truncate text-sm font-medium text-text" title={`${title} · ${drilled}`}>{drillTitle || title} · {drilled}</h3>
@@ -267,7 +267,7 @@ function PublishedAnalyticsContent({ component, locales }: { component: Publishe
       const canDrill = Boolean(drillBinding) && interactive;
       return (
         <div className="flex h-full min-h-0 flex-col gap-1.5">
-          {title ? <h3 className="shrink-0 truncate text-sm font-medium text-text" title={title}>{title}{canDrill ? <span className="ml-2 text-[length:calc(11px*var(--s,1))] font-normal text-text-muted">{t('panel.drillHint')}</span> : null}</h3> : null}
+          {title ? <h3 className="shrink-0 truncate text-sm font-medium text-text" title={title}>{title}{canDrill ? <span className="ml-2 text-[length:max(11px,calc(11px*var(--s,1)))] font-normal text-text-muted">{t('panel.drillHint')}</span> : null}</h3> : null}
           <div className={cn('min-h-0 flex-1', dim)}><AnalyticsBarChart result={result} {...config} categoryFormat={categoryFormat} onSelect={select ? (value) => { const isSelected = selected.some((item) => String(item) === value); select(value); if (canDrill && !isSelected) setDrilled(value); } : undefined} selected={selected.map(String)} /></div>
         </div>
       );
@@ -525,7 +525,7 @@ export function PublishedPanel({ title, document, locales, organizationId, panel
   const toolbarButton = 'inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-2.5 text-xs font-medium text-text-secondary transition-colors duration-(--duration-fast) hover:bg-surface-hover hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/25 pointer-coarse:h-(--touch-min)';
 
   const actions = <div className="flex items-center gap-2">
-        {updatedAt ? <span className="mr-1 hidden text-right text-[length:calc(11px*var(--s,1))] leading-tight text-text-muted sm:block"><span className="block">{t('pres.updated')}</span><span className="block tabular-nums text-text-secondary">{new Intl.DateTimeFormat(intlTag(locale), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(updatedAt))}</span></span> : null}
+        {updatedAt ? <span className="mr-1 hidden text-right text-[length:max(11px,calc(11px*var(--s,1)))] leading-tight text-text-muted sm:block"><span className="block">{t('pres.updated')}</span><span className="block tabular-nums text-text-secondary">{new Intl.DateTimeFormat(intlTag(locale), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(updatedAt))}</span></span> : null}
         <button type="button" className={toolbarButton} onClick={() => setVersion((value) => value + 1)}><ArrowsClockwise className="size-3.5" aria-hidden="true" />{t('panel.refresh')}</button>
         {sections.length > 0 ? <button type="button" className={toolbarButton} onClick={() => setPresenting(selections)}><Presentation className="size-3.5" aria-hidden="true" />{t('pres.start')}</button> : null}
         {window.document.fullscreenEnabled ? <button type="button" className={toolbarButton} onClick={toggleFullscreen} aria-pressed={fullscreen}>{fullscreen ? <ArrowsIn className="size-3.5" aria-hidden="true" /> : <ArrowsOut className="size-3.5" aria-hidden="true" />}{fullscreen ? t('pres.exitFullscreen') : t('pres.fullscreen')}</button> : null}
