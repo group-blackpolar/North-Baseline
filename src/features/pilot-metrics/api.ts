@@ -19,6 +19,11 @@ export type PilotMetrics = {
   participants: Participant[];
   audit: Array<{ at: string; action: string; actor: string | null; staff: boolean; targetType: string | null }>;
 };
+/** One test alert as it reaches North: who sent it and when (CORECROW alert inbox, audited). */
+export type InboxAlert = { id: string; at: string; name: string | null; code: string | null; role: string | null; deliveryStatus: string; deliveryChannel: string | null };
+export const getAlertInbox = (organizationId: string) =>
+  apiRequest<InboxAlert[]>(`/v1/organizations/${encodeURIComponent(organizationId)}/records/alerts/inbox`);
+
 export type MetricsTable = 'participants' | 'summary' | 'audit';
 export type MetricsExport = { format: 'csv' | 'xlsx'; filename: string; mime: string; rows: number; contentBase64: string };
 
