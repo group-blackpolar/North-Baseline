@@ -65,3 +65,18 @@ test('facet options come from the binding that applies the active filters, whate
   assert.deepEqual(planFacet({ trend, other: [date] }, 'name', selections)!.ignored, ['date']);
   assert.equal(planFacet({ trend }, 'missing', selections), null);
 });
+
+test('binding filter definitions persist for the session and invalid shapes are dropped (T-033)', async () => {
+  const store = new Map<string, string>();
+  (globalThis as { sessionStorage?: unknown }).sessionStorage = { getItem: (key: string) => store.get(key) ?? null, setItem: (key: string, value: string) => { store.set(key, value); }, removeItem: (key: string) => { store.delete(key); } };
+  const { loadDefinitions, saveDefinitions } = await import('./filterModel.ts');
+  const definition = { fieldId: 'f1', key: 'consignee', displayName: { en: 'Consignee' }, type: 'TEXT' as const, operators: ['IN' as const] };
+  assert.deepEqual(loadDefinitions('p'), {});
+  saveDefinitions('p', { b1: [definition] });
+  assert.deepEqual(loadDefinitions('p'), { b1: [definition] });
+  assert.deepEqual(loadDefinitions('other'), {}, 'per panel');
+  store.set('north-filter-definitions-v1:p', JSON.stringify({ b1: [definition], b2: [{ ...definition, type: 'SCRIPT' }], b3: 'x' }));
+  assert.deepEqual(loadDefinitions('p'), { b1: [definition] }, 'a binding with any invalid definition is dropped whole');
+  saveDefinitions('p', {});
+  assert.equal(store.has('north-filter-definitions-v1:p'), false);
+});

@@ -100,9 +100,16 @@ export function DataGridPro({ componentId, panelKey, props, bindings, locales }:
   const fitRows = dense && box.height > 0 ? fitPageRows({ width: box.width, height: box.height, ...metrics, tableMinWidth: tableWidth ?? 0 }) : 0;
   const auto = dense && choice === 'auto';
   const pageSize = dense ? (auto ? fitRows || sizeState : (choice as number)) : sizeState;
-  const request = useMemo(() => ({ ...(sort ? { sort } : {}), offset: (page - 1) * pageSize, limit: pageSize, ...(search ? { search } : {}) }), [page, pageSize, search, sort]);
-  const data = useBindingResult(dataId, request);
-  const rows = useMemo(() => (data.response ? analyticsRows(data.response) : []), [data.response]);
+  // T-033: an `auto` page is sized from the cell, which is measured after the first render and again once the first rows
+  // set the real row height. The first request waits for the cell, and the limit asked is rounded up to the next 10 so a
+  // one-row change in what fits does not cancel and repeat the request; only `pageSize` rows are shown.
+  const measuredOnce = useRef(false);
+  if (box.height > 0) measuredOnce.current = true;
+  const measuring = dense && auto && !measuredOnce.current;
+  const fetchLimit = dense && auto ? Math.ceil(pageSize / 10) * 10 : pageSize;
+  const request = useMemo(() => ({ ...(sort ? { sort } : {}), offset: (page - 1) * pageSize, limit: fetchLimit, ...(search ? { search } : {}) }), [fetchLimit, page, pageSize, search, sort]);
+  const data = useBindingResult(measuring ? null : dataId, request);
+  const rows = useMemo(() => (data.response ? analyticsRows(data.response).slice(0, pageSize) : []), [data.response, pageSize]);
   // Grand total: its own single-row binding, same filters as the table, so it is exact for the whole selection (not just this page).
   // While the table is searched, the total is asked with the same search. A binding that declares no searchable fields rejects
   // it: the unsearched figure is then shown, and labelled as such, never passed off as the total of what is on screen.

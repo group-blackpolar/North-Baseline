@@ -173,3 +173,34 @@ export function saveSelections(panelId: string, selections: FilterSelections) {
     else sessionStorage.removeItem(storageKey(panelId));
   } catch { /* storage unavailable */ }
 }
+
+// The filter fields each binding accepts, learned from its CORECROW responses, are kept for the same session as the
+// selections. Without them a returning reader's first request for every binding goes out unfiltered (the definitions are
+// only known after that response) and is then asked again with the saved selection (Data Engine V2 T-033). CORECROW
+// re-validates every filter, so this only decides what the first request carries.
+const definitionsKey = (panelId: string) => `north-filter-definitions-v1:${panelId}`;
+const FILTER_TYPES = new Set(['TEXT', 'INTEGER', 'DECIMAL', 'BOOLEAN', 'DATE', 'DATETIME', 'TIME']);
+export function loadDefinitions(panelId: string): Record<string, PanelBindingFilterDefinition[]> {
+  try {
+    const raw = JSON.parse(sessionStorage.getItem(definitionsKey(panelId)) ?? '{}') as unknown;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+    const out: Record<string, PanelBindingFilterDefinition[]> = {};
+    for (const [bindingId, list] of Object.entries(raw as Record<string, unknown>).slice(0, 100)) {
+      if (!Array.isArray(list)) continue;
+      const valid = list.filter((item): item is PanelBindingFilterDefinition => {
+        const value = item as Record<string, unknown> | null;
+        return Boolean(value) && typeof value!.fieldId === 'string' && typeof value!.key === 'string' && FILTER_TYPES.has(value!.type as string)
+          && Array.isArray(value!.operators) && (value!.operators as unknown[]).every((operator) => typeof operator === 'string')
+          && Boolean(value!.displayName) && typeof value!.displayName === 'object';
+      });
+      if (valid.length === list.length) out[bindingId] = valid.slice(0, 50);
+    }
+    return out;
+  } catch { return {}; }
+}
+export function saveDefinitions(panelId: string, definitions: Record<string, PanelBindingFilterDefinition[]>) {
+  try {
+    if (Object.keys(definitions).length) sessionStorage.setItem(definitionsKey(panelId), JSON.stringify(definitions));
+    else sessionStorage.removeItem(definitionsKey(panelId));
+  } catch { /* storage unavailable */ }
+}
