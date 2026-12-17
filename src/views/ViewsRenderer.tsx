@@ -29,7 +29,7 @@ import { exportPanelAnalyticsBinding, queryPanelAnalyticsBinding } from '@/featu
 import { queryShowcaseBinding } from '@/lib/showcase';
 import { consumePanelRequest, peekPanelRequest, subscribePanelRequests } from '@/features/assistant/panelBus';
 import { selectionsFromFilters } from '@/features/assistant/directives';
-import { chipsOf, filterModeOf, filtersForDefinitions, loadSelections, planFacet, saveSelections, type FilterSelections } from '@/features/filters/filterModel';
+import { chipsOf, filterModeOf, filtersForDefinitions, loadDefinitions, loadSelections, planFacet, saveDefinitions, saveSelections, type FilterSelections } from '@/features/filters/filterModel';
 import { cn } from '@/lib/utils';
 import { CellFillProvider } from '@/features/analytics/cellFill';
 import { PanelGroup } from '@/features/analytics/pro/PanelGroup';
@@ -346,7 +346,8 @@ export function PublishedPanel({ title, document, locales, organizationId, panel
   const mode = reportMode(size.width);
   const breakpoint = BREAKPOINT_OF_MODE[mode];
   const scale = reportScale(size, documentFits && mode === 'screen', fitHeight ?? undefined);
-  const [definitionsByBinding, setDefinitionsByBinding] = useState<Record<string, PanelBindingFilterDefinition[]>>({});
+  // Restored with the selections, so a returning reader's first request already carries the saved filters (T-033).
+  const [definitionsByBinding, setDefinitionsByBinding] = useState<Record<string, PanelBindingFilterDefinition[]>>(() => loadDefinitions(panelId));
   const [selections, setSelections] = useState<FilterSelections>(() => loadSelections(panelId));
   const [executedByBinding, setExecutedByBinding] = useState<Record<string, string>>({});
   // A presentation works on a frozen snapshot of the filters; the dashboard's own selections are never touched by it.
@@ -355,7 +356,7 @@ export function PublishedPanel({ title, document, locales, organizationId, panel
   const [phoneTab, setPhoneTab] = useState(0);
   const [version, setVersion] = useState(0);
   useEffect(() => {
-    setDefinitionsByBinding({});
+    setDefinitionsByBinding(loadDefinitions(panelId));
     setExecutedByBinding({});
     setSelections(loadSelections(panelId));
     setPresenting(null);
@@ -368,8 +369,13 @@ export function PublishedPanel({ title, document, locales, organizationId, panel
   }, []);
   const updateSelections = useCallback((next: FilterSelections) => { setSelections(next); saveSelections(panelId, next); }, [panelId]);
   const registerFilterDefinitions = useCallback((bindingId: string, definitions: PanelBindingFilterDefinition[]) => {
-    setDefinitionsByBinding((current) => JSON.stringify(current[bindingId] ?? []) === JSON.stringify(definitions) ? current : { ...current, [bindingId]: definitions });
-  }, []);
+    setDefinitionsByBinding((current) => {
+      if (JSON.stringify(current[bindingId] ?? []) === JSON.stringify(definitions)) return current;
+      const next = { ...current, [bindingId]: definitions };
+      saveDefinitions(panelId, next);
+      return next;
+    });
+  }, [panelId]);
   const registerExecuted = useCallback((bindingId: string, at: string) => {
     setExecutedByBinding((current) => current[bindingId] === at ? current : { ...current, [bindingId]: at });
   }, []);
