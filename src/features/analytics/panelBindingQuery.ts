@@ -52,11 +52,10 @@ export function queryPanelAnalyticsBinding(
 }
 
 export const EXPORT_MIN_ROWS = 100;
-export const EXPORT_MAX_ROWS = 10_000;
 
 export type ExportRequest = {
   format: 'csv' | 'xlsx';
-  /** Between EXPORT_MIN_ROWS and min(total, EXPORT_MAX_ROWS); CORECROW re-validates it against the real total. */
+  /** Between EXPORT_MIN_ROWS and the total of matching rows; CORECROW re-validates it against the real total. */
   count: number;
   filters?: DatasetQueryFilter[];
   sort?: { key: string; direction: 'ASC' | 'DESC' };
