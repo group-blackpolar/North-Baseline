@@ -1,5 +1,6 @@
 import { retryBusy } from '@/lib/retryBusy';
-import { apiRequest } from '@/lib/api';
+import { ApiError, apiRequest } from '@/lib/api';
+import { pollJob } from '@/lib/pollJob';
 import type { DatasetQueryFilter, DatasetQueryResponse } from './datasetQuery';
 
 export type PanelBindingFilterDefinition = {
@@ -52,11 +53,10 @@ export function queryPanelAnalyticsBinding(
 }
 
 export const EXPORT_MIN_ROWS = 100;
-export const EXPORT_MAX_ROWS = 10_000;
 
 export type ExportRequest = {
   format: 'csv' | 'xlsx';
-  /** Between EXPORT_MIN_ROWS and min(total, EXPORT_MAX_ROWS); CORECROW re-validates it against the real total. */
+  /** Between EXPORT_MIN_ROWS and the total of matching rows; CORECROW re-validates it against the real total. */
   count: number;
   filters?: DatasetQueryFilter[];
   sort?: { key: string; direction: 'ASC' | 'DESC' };
@@ -66,10 +66,21 @@ export type ExportRequest = {
 
 export type ExportResult = { format: 'csv' | 'xlsx'; filename: string; mime: string; total: number; rows: number; contentBase64: string };
 
-/** Audited, server-built CSV/XLSX of one published binding for the reader's current selection. */
-export function exportPanelAnalyticsBinding(organizationId: string, panelId: string, bindingId: string, request: ExportRequest, signal?: AbortSignal): Promise<ExportResult> {
-  return apiRequest<ExportResult>(
-    `/v1/organizations/${pathSegment(organizationId)}/panels/${pathSegment(panelId)}/analytics-bindings/${pathSegment(bindingId)}/export`,
+type ExportJobStatus = { status: 'RUNNING' | 'DONE' | 'FAILED'; elapsedMs: number; result?: ExportResult; error?: { code: string; message: string } };
+
+/**
+ * Audited, server-built CSV/XLSX of one published binding for the reader's current selection. The export runs in the
+ * background on CORECROW (a large one takes about a minute, longer than the proxy keeps a request open): this starts it
+ * and asks for it every two seconds until the file is ready.
+ */
+export async function exportPanelAnalyticsBinding(organizationId: string, panelId: string, bindingId: string, request: ExportRequest, signal?: AbortSignal): Promise<ExportResult> {
+  const org = `/v1/organizations/${pathSegment(organizationId)}`;
+  const { jobId } = await apiRequest<{ jobId: string }>(
+    `${org}/panels/${pathSegment(panelId)}/analytics-bindings/${pathSegment(bindingId)}/export-jobs`,
     { method: 'POST', body: JSON.stringify({ filters: [], ...request }), signal },
   );
+  const job = await pollJob(() => apiRequest<ExportJobStatus>(`${org}/analytics-export-jobs/${pathSegment(jobId)}`, { signal }), { signal });
+  if (job.status === 'DONE' && job.result) return job.result;
+  // A reason meant for the reader (4xx) is shown as is; anything else becomes the generic message.
+  throw new ApiError(job.error?.code === 'EXPORT_FAILED' || !job.error ? 500 : 422, job.error?.message ?? '', job.error?.code);
 }

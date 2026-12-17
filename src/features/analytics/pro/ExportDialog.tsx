@@ -4,12 +4,12 @@ import { Dialog } from '@/components/ui/dialog';
 import { ApiError } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
-import { EXPORT_MAX_ROWS, EXPORT_MIN_ROWS, type ExportRequest, type ExportResult } from '../panelBindingQuery';
+import { EXPORT_MIN_ROWS, type ExportRequest, type ExportResult } from '../panelBindingQuery';
 
 type Status = 'idle' | 'working' | 'done' | 'error';
 
 /** The count CORECROW will accept for this many matching rows, or null when the selection is too small to export. */
-export const exportLimits = (total: number) => (total < EXPORT_MIN_ROWS ? null : { min: EXPORT_MIN_ROWS, max: Math.min(total, EXPORT_MAX_ROWS) });
+export const exportLimits = (total: number) => (total < EXPORT_MIN_ROWS ? null : { min: EXPORT_MIN_ROWS, max: total });
 
 function download(result: ExportResult) {
   const bytes = Uint8Array.from(atob(result.contentBase64), (char) => char.charCodeAt(0));
@@ -75,10 +75,10 @@ export function ExportDialog({ open, onClose, total, run, request }: { open: boo
             <div className="space-y-1.5">
               <label htmlFor="export-count" className="text-xs font-medium text-text-muted">{t('export.count')}</label>
               <div className="flex items-center gap-3">
-                <input type="range" aria-label={t('export.count')} min={limits.min} max={limits.max} step={limits.max - limits.min > 1_000 ? 100 : 1} value={Math.min(Math.max(count, limits.min), limits.max)} onChange={(event) => setCount(Number(event.target.value))} disabled={status === 'working' || limits.min === limits.max} className="min-w-0 flex-1 accent-(--color-accent)" />
+                <input type="range" aria-label={t('export.count')} min={limits.min} max={limits.max} step={1} value={Math.min(Math.max(count, limits.min), limits.max)} onChange={(event) => setCount(Number(event.target.value))} disabled={status === 'working' || limits.min === limits.max} className="min-w-0 flex-1 accent-(--color-accent)" />
                 <input id="export-count" type="number" inputMode="numeric" min={limits.min} max={limits.max} value={Number.isNaN(count) ? '' : count} onChange={(event) => setCount(event.target.value === '' ? Number.NaN : Number(event.target.value))} disabled={status === 'working'} aria-invalid={!valid} className="h-9 w-28 rounded-md border border-border bg-surface px-2 text-right tabular-nums outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/25" />
               </div>
-              <p className={cn('text-xs', valid ? 'text-text-muted' : 'text-error-text')}>{t('export.range', { min: numbers.format(limits.min), max: numbers.format(limits.max) })}{total > EXPORT_MAX_ROWS ? ` ${t('export.capped', { n: numbers.format(EXPORT_MAX_ROWS) })}` : ''}</p>
+              <p className={cn('text-xs', valid ? 'text-text-muted' : 'text-error-text')}>{t('export.range', { min: numbers.format(limits.min), max: numbers.format(limits.max) })}{count > 50_000 ? ` ${t('export.slow')}` : ''}</p>
             </div>
           </>
         )}
