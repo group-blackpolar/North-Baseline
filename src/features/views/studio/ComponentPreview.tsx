@@ -114,6 +114,7 @@ export const ComponentPreview = memo(function ComponentPreview({ organizationId,
     return <Notice icon={Glyph}>{t('st.preview.unbound')}</Notice>;
   }
   if (component.type === 'evaluation_workspace') return <Notice icon={Database}>{t('st.preview.evaluations')}</Notice>;
+  if (component.type === 'pilot_workspace') return <Notice icon={Database}>{t('st.preview.pilot')}</Notice>;
   if (component.type === 'document_workspace') return <Notice icon={Database}>{t('st.preview.documents')}</Notice>;
   if (component.type === 'report_cards') return <ReportCardsOrganizationContext.Provider value={organizationId}>{SafeComponent({ type: component.type, props: component.props, locales })}</ReportCardsOrganizationContext.Provider>;
   return <>{SafeComponent({ type: component.type, props: component.props, locales })}</>;

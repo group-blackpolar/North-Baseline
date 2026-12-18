@@ -44,6 +44,7 @@ const PersonalView = lazy(() => import('@/features/personal/PersonalView').then(
 const EvaluationsWorkspaceHost = lazy(() => import('@/features/evaluations/EvaluationsWorkspace').then((module) => ({ default: module.EvaluationsWorkspaceHost })));
 const DocumentWorkspaceHost = lazy(() => import('@/features/documents/DocumentsWorkspace').then((module) => ({ default: module.DocumentWorkspaceHost })));
 const PresentationMode = lazy(() => import('@/features/presentation/PresentationMode').then((module) => ({ default: module.PresentationMode })));
+const PilotWorkspaceHost = lazy(() => import('@/features/pilot-metrics/PilotWorkspace').then((module) => ({ default: module.PilotWorkspaceHost })));
 const AdminCenter = lazy(() => import('@/features/admin-center/AdminCenter').then((module) => ({ default: module.AdminCenter })));
 
 const PERSONAL_CATEGORIES = new Set(['home', 'profile', 'billing', 'preferences', 'settings', 'platform-administration']);
@@ -509,7 +510,9 @@ export function PublishedPanel({ title, document, locales, organizationId, panel
           ? <Suspense fallback={<Skeleton className="h-40 w-full rounded-xl" />}><DocumentWorkspaceHost organizationId={organizationId} props={component.props} /></Suspense>
           : component.type === 'evaluation_workspace'
             ? <Suspense fallback={<Skeleton className="h-40 w-full rounded-xl" />}><EvaluationsWorkspaceHost organizationId={organizationId} props={component.props} /></Suspense>
-            : SafeComponent({ type: component.type, props: component.props, locales });
+            : component.type === 'pilot_workspace'
+              ? <Suspense fallback={<Skeleton className="h-40 w-full rounded-xl" />}><PilotWorkspaceHost organizationId={organizationId} props={component.props} /></Suspense>
+              : SafeComponent({ type: component.type, props: component.props, locales });
     };
     const style = matrix ? matrixStyle(matrix, scale) : undefined;
     return <Fragment key={section.id}>
