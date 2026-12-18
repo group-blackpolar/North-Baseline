@@ -1,6 +1,5 @@
 /** Project-1D pilot metrics (CORECROW ADR 038) and its Administration entry. Spanish is the source; English mirrors it (parity test). */
 export const pack24Es = {
-  'adm.nav.research': "Métricas del piloto",
   'pm.title': "Métricas del piloto",
   'pm.hint': "Project-1D: participación, consentimientos, registros y alertas de prueba. Nunca se muestra el contenido de los registros.",
   'pm.forbidden': "Sin acceso a las métricas",
@@ -86,7 +85,6 @@ export const pack24Es = {
   'pm.consent.NONE': "Sin aceptar",
   'pm.channel.whatsapp': "WhatsApp",
   'pm.channel.email': "Correo",
-  'adm.nav.alerts': "Alertas",
   'ai.title': "Alertas del piloto",
   'ai.hint': "Las alertas discretas de prueba llegan aquí al instante, con quién la envió y cuándo. Son pruebas: nadie está en peligro.",
   'ai.forbidden': "Sin acceso a las alertas",
@@ -111,7 +109,6 @@ export const pack24Es = {
 export type Pack24Dictionary = Record<keyof typeof pack24Es, string>;
 
 export const pack24En: Pack24Dictionary = {
-  'adm.nav.research': "Pilot metrics",
   'pm.title': "Pilot metrics",
   'pm.hint': "Project-1D: participation, consents, records and test alerts. Record content is never shown.",
   'pm.forbidden': "No access to the metrics",
@@ -197,7 +194,6 @@ export const pack24En: Pack24Dictionary = {
   'pm.consent.NONE': "Not accepted",
   'pm.channel.whatsapp': "WhatsApp",
   'pm.channel.email': "Email",
-  'adm.nav.alerts': "Alerts",
   'ai.title': "Pilot alerts",
   'ai.hint': "Discreet test alerts arrive here instantly, with who sent them and when. They are tests: nobody is in danger.",
   'ai.forbidden': "No access to the alerts",

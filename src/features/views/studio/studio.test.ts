@@ -156,7 +156,7 @@ test('bindingModel: columns come from the declared query and drive compatibility
 });
 
 test('registry: assets are not addable and charts require a binding', () => {
-  assert.equal(addableDefinitions().some((definition) => ['image', 'video', 'file', 'document_workspace', 'evaluation_workspace'].includes(definition.type)), false);
+  assert.equal(addableDefinitions().some((definition) => ['image', 'video', 'file', 'document_workspace', 'evaluation_workspace', 'pilot_workspace'].includes(definition.type)), false);
   assert.equal(definitionOf('bar_chart')?.binding, 'required');
   assert.equal(acceptsBinding('heading'), false);
   assert.equal(defaultSizes('metric').mobile.w, 12);
@@ -356,7 +356,7 @@ test('T-103: hero and definition_list are addable; the library lists 24 addable 
   const addable = addableDefinitions().map((definition) => definition.type);
   assert.ok(addable.includes('hero') && addable.includes('definition_list'));
   assert.equal(addable.length, 24);
-  for (const blocked of ['image', 'video', 'file', 'evaluation_workspace', 'document_workspace']) assert.ok(!addable.includes(blocked), blocked);
+  for (const blocked of ['image', 'video', 'file', 'evaluation_workspace', 'document_workspace', 'pilot_workspace']) assert.ok(!addable.includes(blocked), blocked);
 });
 
 import { groupableComponents, panelGroupItems } from './documentOps.ts';
